@@ -88,4 +88,83 @@ void main() {
           0);
     });
   });
+
+  // v1.5.6 feedback (Morocco, app in Arabic): only "سبحان الله" counted, never
+  // "أستغفر الله" or the other dhikr. The matcher stripped every non-Latin
+  // letter, so an Arabic-script transcript normalised to "" and matched nothing.
+  group('Arabic-script transcripts (Arabic recogniser)', () {
+    int n(int id, String text) => countDhikrOccurrences(text, kw(id));
+
+    test('normalisation keeps Arabic letters, drops harakat/alef variants', () {
+      expect(normalizeDhikrText('أَسْتَغْفِرُ اللَّهَ'), 'استغفرالله');
+      expect(normalizeDhikrText('أستغفر الله'), 'استغفرالله');
+      expect(normalizeDhikrText('استغفر الله'), 'استغفرالله');
+      expect(normalizeDhikrText('سُبْحَانَ اللَّهِ'), 'سبحانالله');
+      expect(normalizeDhikrText('ﷲ'), 'الله');
+      // Latin and Arabic in one string both survive
+      expect(normalizeDhikrText('Allah الله!'), 'allahالله');
+    });
+
+    test('Astaghfirullah — the reported failure', () {
+      expect(n(5, 'أستغفر الله'), 1);
+      expect(n(5, 'أستغفر الله أستغفر الله أستغفر الله'), 3);
+      expect(n(5, 'استغفر الله استغفر الله'), 2); // plain alef
+      expect(n(5, 'أَسْتَغْفِرُ اللَّهَ أَسْتَغْفِرُ اللَّهَ'), 2); // harakat
+      expect(n(5, 'أستغفرالله أستغفرالله'), 2); // run together
+    });
+
+    test('every other dhikr counts its own phrase', () {
+      expect(n(1, 'سبحان الله سبحان الله'), 2);
+      expect(n(2, 'الحمد لله الحمد لله الحمد لله'), 3);
+      expect(n(3, 'الله أكبر الله أكبر'), 2);
+      expect(n(3, 'الله اكبر الله اكبر'), 2);
+      expect(n(4, 'لا إله إلا الله لا إله إلا الله'), 2);
+      expect(n(4, 'لا اله الا الله'), 1);
+      expect(n(7, 'الله الله الله'), 3);
+      expect(n(8, 'حسبنا الله ونعم الوكيل حسبنا الله ونعم الوكيل'), 2);
+      expect(n(11, 'بسم الله الرحمن الرحيم'), 1);
+      expect(n(12, 'لا حول ولا قوة إلا بالله لا حول ولا قوة إلا بالله'), 2);
+      expect(n(14, 'حسبي الله لا إله إلا هو عليه توكلت'), 1);
+      expect(n(15, 'يا لطيف يا لطيف'), 2);
+      expect(n(16, 'يا رحمن يا رحيم يا رحمن يا رحيم'), 2);
+      expect(n(17, 'أستغفر الله وأتوب إليه'), 1);
+      expect(n(18, 'سبحان الله وبحمده سبحان الله وبحمده'), 2);
+      expect(n(22, 'قل هو الله أحد قل هو الله أحد'), 2);
+    });
+
+    test('a dhikr is not counted for a different dhikr being said', () {
+      expect(n(5, 'سبحان الله'), 0);
+      expect(n(5, 'الحمد لله'), 0);
+      expect(n(5, 'الله أكبر'), 0);
+      expect(n(1, 'أستغفر الله'), 0);
+      expect(n(1, 'الحمد لله'), 0);
+      expect(n(2, 'سبحان الله'), 0);
+      expect(n(3, 'سبحان الله'), 0);
+      expect(n(3, 'أستغفر الله'), 0);
+    });
+
+    test('ordinary Arabic talk counts 0 for the specific dhikr', () {
+      const talk = 'مرحبا كيف حالك اليوم الطقس جميل';
+      for (final id in [1, 2, 3, 4, 5, 8, 11, 12, 15, 16, 22]) {
+        expect(n(id, talk), 0, reason: 'dhikr $id');
+      }
+    });
+
+    test('every Arabic-script dhikr text counts exactly once per rep', () {
+      final arabic = RegExp(r'[ء-ي]');
+      for (final d in kDhikrList.where((d) => arabic.hasMatch(d.arabicText))) {
+        expect(countDhikrOccurrences(d.arabicText, d.keywords), 1,
+            reason: '${d.nameEn}: "${d.arabicText}" ×1');
+        final three = '${d.arabicText} ${d.arabicText} ${d.arabicText}';
+        expect(countDhikrOccurrences(three, d.keywords), 3,
+            reason: '${d.nameEn}: ×3');
+      }
+    });
+
+    test('Latin keywords still work, Arabic ones do not leak into Latin', () {
+      expect(n(5, 'estağfirullah estağfirullah'), 2);
+      expect(n(5, 'astağfirulla astafirulla'), 2);
+      expect(n(5, 'bugün hava çok güzel'), 0);
+    });
+  });
 }

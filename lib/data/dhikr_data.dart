@@ -19,6 +19,8 @@ const List<Dhikr> kDhikrList = [
       // dropping the "subhan". Measured in the iOS simulator: counting "allah"
       // took normal pace from 8 → 10 of 10 without a single over-count.
       'allah',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'سبحان الله', 'سبحان', 'سبحن',
     ],
     source: 'Müslim, Mesâcid 146',
   ),
@@ -33,6 +35,8 @@ const List<Dhikr> kDhikrList = [
       'elhamdülillah', 'alhamdulillah', 'elhamdillah',
       'elhamdu', 'elhamd', 'alhamdu',
       'lillah', 'hamdu', 'hamdü', 'hamd',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'الحمد لله', 'الحمد',
     ],
     source: 'Müslim, Mesâcid 146',
   ),
@@ -48,6 +52,8 @@ const List<Dhikr> kDhikrList = [
       'allah ekber', 'allah akbar', 'allah hu ekber',
       'ekber', 'akbar', 'akber', 'ekber',
       'llahu', 'kber', 'akb', 'ekb',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'الله أكبر', 'أكبر',
     ],
     source: 'Müslim, Mesâcid 146',
   ),
@@ -62,6 +68,8 @@ const List<Dhikr> kDhikrList = [
       'lailaheillallah', 'la ilahe illallah',
       'lailah', 'laila', 'la ilahe',
       'illallah', 'llallah', 'lailahei',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'لا إله إلا الله', 'لا إله', 'إلا الله',
     ],
     source: 'Tirmizî, Deavât 9',
   ),
@@ -76,6 +84,12 @@ const List<Dhikr> kDhikrList = [
       'estağfirullah', 'estağfurullah', 'astaghfirullah',
       'estağfir', 'estağfur', 'estag',
       'rullah', 'firullah', 'furullah', 'estaf',
+      // Arabic pronunciation heard by the Turkish recogniser: "a" not "e",
+      // final "h" dropped ("astağfirulla").
+      'astağfirullah', 'astağfurullah', 'astağfir', 'astağfur', 'astag',
+      'firulla', 'furulla',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'أستغفر الله', 'أستغفر', 'ستغفر',
     ],
     source: 'Müslim, Zikir 41',
   ),
@@ -91,6 +105,9 @@ const List<Dhikr> kDhikrList = [
       'allahümme salli ala muhammed', 'salli ala seyyidina',
       'allahümme salli', 'sallallahu aleyhi',
       'salli', 'seyyidina', 'muhammed',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'اللهم صل على محمد', 'اللهم صل', 'صل على', 'محمد',
+      'صلى الله عليه وسلم',
     ],
     source: 'Ahzâb Suresi 56; Müslim, Salât 70',
   ),
@@ -100,7 +117,11 @@ const List<Dhikr> kDhikrList = [
     arabicText: 'اللَّهُ',
     meaningTr: 'Allah', meaningEn: 'Allah',
     targetCount: 1000,
-    keywords: ['allah', 'allahu', 'alloh', 'alla', 'ala'],
+    keywords: [
+      'allah', 'allahu', 'alloh', 'alla', 'ala',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'الله',
+    ],
     source: 'Ahzâb Suresi 41',
   ),
   Dhikr(
@@ -114,6 +135,8 @@ const List<Dhikr> kDhikrList = [
       'hasbünallah', 'hasbunallah', 'hasbinallah',
       'hasbünal', 'hasbunal', 'hasbün', 'hasbun',
       'nallah', 'hasb',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'حسبنا الله', 'حسبنا', 'ونعم الوكيل', 'نعم الوكيل',
     ],
     source: 'Âl-i İmrân Suresi 173',
   ),
@@ -130,6 +153,8 @@ const List<Dhikr> kDhikrList = [
       'rabbiyel azim', 'rabbi azim', 'rabi azim',
       'rabbiy', 'rabbi', 'rabi',
       'azim', 'azım',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'سبحان ربي العظيم', 'ربي العظيم', 'العظيم', 'سبحان ربي',
     ],
     source: 'Müslim, Salât 42',
   ),
@@ -146,6 +171,8 @@ const List<Dhikr> kDhikrList = [
       'rabbiyel ala', 'rabbi ala', 'rabi ala',
       'rabbiy', 'rabbi', 'rabi',
       'lala', 'yela', 'elala',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'سبحان ربي الأعلى', 'ربي الأعلى', 'الأعلى', 'سبحان ربي',
     ],
     source: 'Müslim, Salât 42',
   ),
@@ -160,6 +187,8 @@ const List<Dhikr> kDhikrList = [
       'bismillahirrahmanirrahim', 'bismillahi', 'bismillah',
       'bismi', 'bismil',
       'illah', 'smillah',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'بسم الله الرحمن الرحيم', 'بسم الله', 'بسم',
     ],
     source: 'Neml Suresi 30',
   ),
@@ -175,6 +204,8 @@ const List<Dhikr> kDhikrList = [
       'la havle vela', 'la havle', 'havle vela',
       'havle', 'kuvvete', 'kuvvet',
       'illabillah', 'illallah',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'لا حول ولا قوة إلا بالله', 'لا حول', 'ولا قوة', 'إلا بالله', 'حول',
     ],
     source: 'Buhârî, Deavât 50; Müslim, Zikir 44',
   ),
@@ -191,6 +222,9 @@ const List<Dhikr> kDhikrList = [
       'sübhanallah velhamdülillah', 'subhanallah alhamdulillah',
       'tasbih', 'tesbih',
       'subhan', 'lillah', 'ekber',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'سبحان الله والحمد لله', 'سبحان', 'الحمد', 'أكبر', 'تسبيح فاطمة',
+      'تسبيح',
     ],
     source: 'Buhârî, Deavât 11; Müslim, Zikir 80',
   ),
@@ -205,6 +239,8 @@ const List<Dhikr> kDhikrList = [
       'hasbiyallahu la ilahe', 'hasbiyallah', 'hasbiyallahu',
       'hasbiya', 'hasbi',
       'hasbiy', 'tevekkelt',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'حسبي الله', 'حسبي', 'عليه توكلت', 'توكلت',
     ],
     source: 'Tevbe Suresi 129',
   ),
@@ -220,6 +256,8 @@ const List<Dhikr> kDhikrList = [
       'latif', 'latifu', 'latıf',
       'letif', 'leytif',
       'lati', 'leti',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'يا لطيف', 'لطيف',
     ],
     source: 'Şûrâ Suresi 19 (Esmâ-i Hüsnâ)',
   ),
@@ -236,6 +274,8 @@ const List<Dhikr> kDhikrList = [
       'ya rahman', 'ya rahim',
       'rahman', 'rahim',
       'rahm',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'يا رحمن يا رحيم', 'يا رحمن', 'يا رحيم', 'رحمن', 'رحيم',
     ],
     source: 'İsrâ Suresi 110',
   ),
@@ -250,6 +290,8 @@ const List<Dhikr> kDhikrList = [
       'tevbe estağfirullah', 'tövbe estağfirullah',
       'tövbe', 'tevbe', 'etübü',
       'tovbe', 'tevb', 'etub',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'أستغفر الله وأتوب إليه', 'أتوب إليه', 'أتوب', 'توبة',
     ],
     source: 'Buhârî, Deavât 3',
   ),
@@ -267,6 +309,8 @@ const List<Dhikr> kDhikrList = [
       'subhanallahi wa bihamdihi',
       'bihamdihi', 've bihamdihi', 'bihamdi',
       'vebih', 'bihamde',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'سبحان الله وبحمده', 'وبحمده', 'بحمده', 'بحمد',
     ],
     source: 'Buhârî, Deavât 65; Müslim, Zikir 28',
   ),
@@ -284,6 +328,9 @@ const List<Dhikr> kDhikrList = [
       'tenferic', 'tenhal', 'kamileten',
       'tefrice', 'nariye',
       'tenfer', 'tenha', 'kamil',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'اللهم صل صلاة كاملة', 'صلاة كاملة', 'كاملة', 'تنفرج به العقد',
+      'تنفرج', 'تنحل', 'التفريجية', 'النارية',
     ],
     source: 'Salavat mecmuaları (temel hadis kaynaklarında yer almaz)',
   ),
@@ -300,6 +347,9 @@ const List<Dhikr> kDhikrList = [
       'tüncina biha', 'tüncina', 'tuncina',
       'tütahhiruna', 'tutahhiruna',
       'münciye', 'munciye',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'اللهم صل على سيدنا محمد وعلى آل سيدنا محمد', 'تنجينا', 'تطهرنا',
+      'المنجية', 'منجية',
     ],
     source: 'Salavat mecmuaları (temel hadis kaynaklarında yer almaz)',
   ),
@@ -317,6 +367,8 @@ const List<Dhikr> kDhikrList = [
       'kulhu allahu', 'kulhu allah',
       'külhü', 'kulhü', 'kulhu',
       'kulh', 'kul hu', 'kul hü',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'قل هو الله أحد', 'قل هو الله', 'قل هو', 'هو الله أحد',
     ],
     source: 'İhlâs Suresi 1',
   ),
@@ -336,6 +388,9 @@ const List<Dhikr> kDhikrList = [
       'bismillahilla', 'lezi la yedurr',
       'yedurru', 'yadurru', 'yedurr',
       'durru', 'fissema', 'semiul',
+      // Arabic script (the Arabic recogniser writes Arabic letters)
+      'بسم الله الذي لا يضر', 'لا يضر', 'يضر', 'السميع العليم',
+      'في الأرض ولا في السماء',
     ],
     source: 'Ebû Dâvûd, Edeb 101; Tirmizî, Deavât 13',
   ),

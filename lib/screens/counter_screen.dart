@@ -19,6 +19,7 @@ import '../services/custom_dhikr_manager.dart';
 import '../services/dhikr_matcher.dart';
 import '../services/locale_service.dart';
 import '../services/review_service.dart';
+import '../services/stt_locale.dart';
 import '../services/stt_diagnostics.dart';
 import '../services/stt_restart_policy.dart';
 import '../services/stt_stall_watchdog.dart';
@@ -256,6 +257,12 @@ class _CounterScreenState extends State<CounterScreen>
     final stripped = e.name.replaceFirst(
         RegExp(r'^(el|er|es|eş|ed|en|et|ez)-', caseSensitive: false), '');
     final isAllah = e.name == 'Allah';
+    // Arabic recogniser: "يا لطيف" arrives as Arabic letters. Match the name
+    // with and without its "ال" ("اللطيف" is said as "يا لطيف").
+    final arabic = normalizeDhikrText(e.arabic);
+    final arabicBare = arabic.length > 4 && arabic.startsWith('ال')
+        ? arabic.substring(2)
+        : arabic;
     return Dhikr(
       id: 2000 + e.number,
       nameTr: isAllah ? 'Allah' : 'Yâ $stripped',
@@ -265,7 +272,7 @@ class _CounterScreenState extends State<CounterScreen>
       meaningTr: '',
       meaningEn: '',
       targetCount: 33,
-      keywords: [stripped, 'ya $stripped'],
+      keywords: [stripped, 'ya $stripped', arabic, arabicBare],
       source: 'Tirmizî, Deavât 82 (Esmâ-i Hüsnâ)',
     );
   }
@@ -404,19 +411,24 @@ class _CounterScreenState extends State<CounterScreen>
     // text we already credited — that is exactly what the tracker does.
     _segmenter.resetBurstState();
 
-    // STT her zaman Türkçe modelde çalışır: zikir kelimelerini fonetik
-    // olarak en iyi TR tanıyıcı yakalıyor (EN tanıyıcı "i like it" gibi
-    // saçmalıyor, AR tanıyıcı Arap harfli çıktı verip eşleşmiyor).
-    const prefix = 'tr';
+    // STT dili (bkz. pickSttLocaleId): uygulama dili Arapça ise Arapça
+    // tanıyıcı — eşleştirici artık Arap harflerini de okuyor; v1.5.6'da Faslı
+    // bir kullanıcı yalnızca "سبحان الله"nın sayıldığını bildirdi. Diğer herkes
+    // Türkçe modelde kalır: zikir kelimelerini fonetik olarak en iyi TR
+    // tanıyıcı yakalıyor (EN tanıyıcı "i like it" gibi saçmalıyor).
     if (_sttLocaleId == null) {
       String localeId = '';
       try {
         final locales = await _speech.locales();
-        final match = locales
-            .where((l) => l.localeId.startsWith(prefix))
-            .map((l) => l.localeId)
-            .firstOrNull;
-        if (match != null) localeId = match;
+        String? systemId;
+        try {
+          systemId = (await _speech.systemLocale())?.localeId;
+        } catch (_) {}
+        localeId = pickSttLocaleId(
+          appLanguage: LocaleService.instance.language,
+          available: locales.map((l) => l.localeId).toList(),
+          systemLocaleId: systemId,
+        );
       } catch (_) {}
       _sttLocaleId = localeId;
     }
