@@ -1,0 +1,248 @@
+[06:42:51] =================== 1. audio loopback ===================
+[32m==>[0m [1mFetching downloads for: [32mblackhole-2ch[39m[0m
+✔︎ Cask blackhole-2ch (0.7.1)
+[32m==>[0m [1mInstalling Cask [32mblackhole-2ch[39m[0m
+[34m==>[0m [1mRunning installer for blackhole-2ch with `sudo` (which may request your password)...[0m
+installer: Package name is BlackHole: Audio Loopback Driver (2ch) 0.7.1
+installer: Installing at base path /
+installer: The install was successful.
+installer: The install requires restarting now.
+🍺  blackhole-2ch was successfully installed!
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mblackhole-2ch[0m
+You must reboot for the installation of blackhole-2ch to take effect.
+✔︎ Bottle switchaudio-osx (1.2.2)
+[34m==>[0m [1mPouring switchaudio-osx--1.2.2.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/switchaudio-osx/1.2.2: 10 files, 91.8KB
+Audio:
+
+    Devices:
+
+        Apple Virtual Sound Device:
+
+          Default Input Device: Yes
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Current SampleRate: 48000
+          Transport: Built-in
+          Input Source: Microphone
+
+        Apple Virtual Sound Device:
+
+          Default Output Device: Yes
+          Default System Output Device: Yes
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Built-in
+          Output Source: Speakers
+
+        BlackHole 2ch:
+
+          Input Channels: 2
+          Manufacturer: Existential Audio Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Virtual
+          Input Source: Default
+          Output Source: Default
+
+        Null Audio Device:
+
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Data Source Item 0
+          Output Source: Data Source Item 0
+
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+input audio device set to "BlackHole 2ch"
+output audio device set to "BlackHole 2ch"
+default input : BlackHole 2ch
+default output: BlackHole 2ch
+[06:43:10] =================== 2. simulator ===================
+using com.apple.CoreSimulator.SimRuntime.iOS-26-2 / iPhone SE (3rd generation)
+UDID=1A85B48F-CECD-47A0-955A-506ACA3DE106
+	Finished
+
+[06:45:14] TCC: grant microphone + speech recognition
+TCC db: /Users/runner/Library/Developer/CoreSimulator/Devices/1A85B48F-CECD-47A0-955A-506ACA3DE106/data/Library/TCC/TCC.db  exists=yes
+CREATE TABLE access (    service        TEXT        NOT NULL,     client         TEXT        NOT NULL,     client_type    INTEGER     NOT NULL,     auth_value     INTEGER     NOT NULL,     auth_reason    INTEGER     NOT NULL,     auth_version   INTEGER     NOT NULL,     csreq          BLOB,     policy_id      INTEGER,     indirect_object_identifier_type    INTEGER,     indirect_object_identifier         TEXT NOT NULL DEFAULT 'UNUSED',     indirect_object_code_identity      BLOB,     flags          INTEGER,     last_modified  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     pid            INTEGER,     pid_version    INTEGER,     boot_uuid      TEXT NOT NULL DEFAULT 'UNUSED',     last_reminded  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     PRIMARY KEY (service, client, client_type, indirect_object_identifier),    FOREIGN KEY (policy_id) REFERENCES policies(id) ON DELETE CASCADE ON UPDATE CASCADE);
+kTCCServiceLiverpool|com.apple.SeymourServices|2
+kTCCServiceLiverpool|com.apple.StatusKitAgent|2
+kTCCServiceLiverpool|com.apple.voicebankingd|2
+kTCCServiceLiverpool|com.apple.syncdefaultsd|2
+kTCCServiceLiverpool|com.apple.managedassetsd|2
+kTCCServiceLiverpool|com.apple.shortcuts|2
+kTCCServiceLiverpool|com.apple.identityservicesd|2
+kTCCServiceLiverpool|com.apple.willowd|2
+kTCCServiceLiverpool|com.apple.Passbook|2
+kTCCServiceLiverpool|com.apple.passd|2
+
+[06:46:36] =================== 3. runs ===================
+tr  arMA  subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  arMA  alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  arMA  allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  arMA  astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  arMA  lailaha         counted=0   expect=8 sessions=0  locale=
+tr  arSA  subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  arSA  alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  arSA  allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  arSA  astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  arSA  lailaha         counted=0   expect=8 sessions=0  locale=
+tr  ur    subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  ur    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  ur    allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  ur    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  ur    lailaha         counted=0   expect=8 sessions=0  locale=
+tr  tr    subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  tr    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  tr    allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  tr    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  tr    lailaha         counted=0   expect=8 sessions=0  locale=
+tr  en    subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  en    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  en    allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  en    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  en    lailaha         counted=0   expect=8 sessions=0  locale=
+tr  fr    subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  fr    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  fr    allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  fr    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  fr    lailaha         counted=0   expect=8 sessions=0  locale=
+tr  id    subhanallah     counted=0   expect=8 sessions=0  locale=
+tr  id    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+tr  id    allahuakbar     counted=0   expect=8 sessions=0  locale=
+tr  id    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+tr  id    lailaha         counted=0   expect=8 sessions=0  locale=
+ar  arMA  subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  arMA  alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  arMA  allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  arMA  astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  arMA  lailaha         counted=0   expect=8 sessions=0  locale=
+ar  arSA  subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  arSA  alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  arSA  allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  arSA  astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  arSA  lailaha         counted=0   expect=8 sessions=0  locale=
+ar  ur    subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  ur    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  ur    allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  ur    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  ur    lailaha         counted=0   expect=8 sessions=0  locale=
+ar  tr    subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  tr    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  tr    allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  tr    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  tr    lailaha         counted=0   expect=8 sessions=0  locale=
+ar  en    subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  en    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  en    allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  en    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  en    lailaha         counted=0   expect=8 sessions=0  locale=
+ar  fr    subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  fr    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  fr    allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  fr    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  fr    lailaha         counted=0   expect=8 sessions=0  locale=
+ar  id    subhanallah     counted=0   expect=8 sessions=0  locale=
+ar  id    alhamdulillah   counted=0   expect=8 sessions=0  locale=
+ar  id    allahuakbar     counted=0   expect=8 sessions=0  locale=
+ar  id    astaghfirullah  counted=0   expect=8 sessions=0  locale=
+ar  id    lailaha         counted=0   expect=8 sessions=0  locale=
+[07:48:12] =================== 4. summary ===================
+voice  rec  subhanallah    alhamdulillah  allahuakbar    astaghfirullah lailaha        total/40
+arMA   ar   0              0              0              0              0              0
+arMA   tr   0              0              0              0              0              0
+arSA   ar   0              0              0              0              0              0
+arSA   tr   0              0              0              0              0              0
+en     ar   0              0              0              0              0              0
+en     tr   0              0              0              0              0              0
+fr     ar   0              0              0              0              0              0
+fr     tr   0              0              0              0              0              0
+id     ar   0              0              0              0              0              0
+id     tr   0              0              0              0              0              0
+tr     ar   0              0              0              0              0              0
+tr     tr   0              0              0              0              0              0
+ur     ar   0              0              0              0              0              0
+ur     tr   0              0              0              0              0              0
+[07:48:12] =================== 5. final transcripts (first 2 per run) ===================
+--- raw_ar_arMA_alhamdulillah.txt
+--- raw_ar_arMA_allahuakbar.txt
+--- raw_ar_arMA_astaghfirullah.txt
+--- raw_ar_arMA_lailaha.txt
+--- raw_ar_arMA_subhanallah.txt
+--- raw_ar_arSA_alhamdulillah.txt
+--- raw_ar_arSA_allahuakbar.txt
+--- raw_ar_arSA_astaghfirullah.txt
+--- raw_ar_arSA_lailaha.txt
+--- raw_ar_arSA_subhanallah.txt
+--- raw_ar_en_alhamdulillah.txt
+--- raw_ar_en_allahuakbar.txt
+--- raw_ar_en_astaghfirullah.txt
+--- raw_ar_en_lailaha.txt
+--- raw_ar_en_subhanallah.txt
+--- raw_ar_fr_alhamdulillah.txt
+--- raw_ar_fr_allahuakbar.txt
+--- raw_ar_fr_astaghfirullah.txt
+--- raw_ar_fr_lailaha.txt
+--- raw_ar_fr_subhanallah.txt
+--- raw_ar_id_alhamdulillah.txt
+--- raw_ar_id_allahuakbar.txt
+--- raw_ar_id_astaghfirullah.txt
+--- raw_ar_id_lailaha.txt
+--- raw_ar_id_subhanallah.txt
+--- raw_ar_tr_alhamdulillah.txt
+--- raw_ar_tr_allahuakbar.txt
+--- raw_ar_tr_astaghfirullah.txt
+--- raw_ar_tr_lailaha.txt
+--- raw_ar_tr_subhanallah.txt
+--- raw_ar_ur_alhamdulillah.txt
+--- raw_ar_ur_allahuakbar.txt
+--- raw_ar_ur_astaghfirullah.txt
+--- raw_ar_ur_lailaha.txt
+--- raw_ar_ur_subhanallah.txt
+--- raw_tr_arMA_alhamdulillah.txt
+--- raw_tr_arMA_allahuakbar.txt
+--- raw_tr_arMA_astaghfirullah.txt
+--- raw_tr_arMA_lailaha.txt
+--- raw_tr_arMA_subhanallah.txt
+--- raw_tr_arSA_alhamdulillah.txt
+--- raw_tr_arSA_allahuakbar.txt
+--- raw_tr_arSA_astaghfirullah.txt
+--- raw_tr_arSA_lailaha.txt
+--- raw_tr_arSA_subhanallah.txt
+--- raw_tr_en_alhamdulillah.txt
+--- raw_tr_en_allahuakbar.txt
+--- raw_tr_en_astaghfirullah.txt
+--- raw_tr_en_lailaha.txt
+--- raw_tr_en_subhanallah.txt
+--- raw_tr_fr_alhamdulillah.txt
+--- raw_tr_fr_allahuakbar.txt
+--- raw_tr_fr_astaghfirullah.txt
+--- raw_tr_fr_lailaha.txt
+--- raw_tr_fr_subhanallah.txt
+--- raw_tr_id_alhamdulillah.txt
+--- raw_tr_id_allahuakbar.txt
+--- raw_tr_id_astaghfirullah.txt
+--- raw_tr_id_lailaha.txt
+--- raw_tr_id_subhanallah.txt
+--- raw_tr_tr_alhamdulillah.txt
+--- raw_tr_tr_allahuakbar.txt
+--- raw_tr_tr_astaghfirullah.txt
+--- raw_tr_tr_lailaha.txt
+--- raw_tr_tr_subhanallah.txt
+--- raw_tr_ur_alhamdulillah.txt
+--- raw_tr_ur_allahuakbar.txt
+--- raw_tr_ur_astaghfirullah.txt
+--- raw_tr_ur_lailaha.txt
+--- raw_tr_ur_subhanallah.txt
+Wrote screenshot to: ci_out/final.png
+[07:48:15] done

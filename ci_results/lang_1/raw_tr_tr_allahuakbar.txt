@@ -1,0 +1,8 @@
+getpwuid_r did not find a match for uid 501
+Timestamp               Ty Process[PID:TID]
+2026-12-02 06:59:43.233 Df log[57821:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
+2026-12-02 07:00:35.293 Df log[61585:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
+2026-12-02 07:01:29.615 Df log[64945:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
+2026-12-02 07:02:20.228 Df log[68104:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
+2026-12-02 07:03:13.058 Df log[71169:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
+2026-12-02 07:04:06.471 Df log[74319:0] [com.apple.log:] log run noninteractively, parent: 14301 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
