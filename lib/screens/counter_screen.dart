@@ -10,6 +10,7 @@ import 'package:speech_to_text/speech_recognition_result.dart';
 import 'package:speech_to_text/speech_recognition_error.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../main.dart';
+import 'stt_language_dialog.dart';
 import '../models/dhikr.dart';
 import '../data/dhikr_data.dart';
 import '../data/esma_data.dart';
@@ -19,6 +20,8 @@ import '../services/custom_dhikr_manager.dart';
 import '../services/dhikr_matcher.dart';
 import '../services/locale_service.dart';
 import '../services/review_service.dart';
+import '../services/no_match_hint.dart';
+import '../services/stt_language_choice.dart';
 import '../services/stt_locale.dart';
 import '../services/stt_diagnostics.dart';
 import '../services/stt_restart_policy.dart';
@@ -115,6 +118,10 @@ class _CounterScreenState extends State<CounterScreen>
   /// Renews a session that went deaf while the user is still chanting (the
   /// recogniser stops returning results but the mic still hears speech).
   final SttStallWatchdog _watchdog = SttStallWatchdog();
+
+  /// Offers "change the recognition language" when the user clearly speaks but
+  /// the recogniser never produces the dhikr (see NoMatchHint).
+  final NoMatchHint _hint = NoMatchHint();
   Timer? _watchdogTimer;
 
   /// Flight recorder for the counting engine. Long-press the status line to
@@ -152,6 +159,8 @@ class _CounterScreenState extends State<CounterScreen>
     onRep: (nowMs) {
       if (!_isListening || !mounted) return;
       _watchdog.noteBurst();
+      _hint.noteBurst();
+      if (_hint.shouldShow()) _offerLanguageChange();
       final credit = _reconciler.onAudioRep(nowMs);
       _log('burst', 'credit=$credit');
       if (credit > 0) _incrementCount(credit, 'audio');
@@ -428,6 +437,7 @@ class _CounterScreenState extends State<CounterScreen>
           appLanguage: LocaleService.instance.language,
           available: locales.map((l) => l.localeId).toList(),
           systemLocaleId: systemId,
+          choice: await SttLanguageChoice.load(),
         );
       } catch (_) {}
       _sttLocaleId = localeId;
@@ -535,7 +545,10 @@ class _CounterScreenState extends State<CounterScreen>
     _watchdog.noteResult(nowMs, matched: count > 0);
 
     // Rolling gate: an STT match keeps Engine B unlocked for a few seconds.
-    if (count > 0) _reconciler.noteSttMatch(nowMs);
+    if (count > 0) {
+      _reconciler.noteSttMatch(nowMs);
+      _hint.noteMatch();
+    }
 
     // How much of this text is genuinely new speech? Handles Android's
     // duplicated/late finals and the recogniser echoing a word it heard
@@ -595,6 +608,35 @@ class _CounterScreenState extends State<CounterScreen>
     if (_count % _targetCount == 0) ReviewService.instance.noteRoundCompleted();
     HapticFeedback.lightImpact();
     _pulseCtrl.forward().then((_) => _pulseCtrl.reverse());
+  }
+
+  /// Snackbar: "Dhikr not counted? Try changing the recognition language."
+  void _offerLanguageChange() {
+    if (!mounted) return;
+    _log('hint', 'offer recognition-language change');
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(_s(
+          'Zikir sayılmıyor mu? Ses tanıma dilini değiştirmeyi deneyin.',
+          'Dhikr not counted? Try changing the recognition language.',
+          'الذكر لا يُحتسب؟ جرّب تغيير لغة التعرف.')),
+      duration: const Duration(seconds: 10),
+      action: SnackBarAction(
+        label: _s('Değiştir', 'Change', 'تغيير'),
+        onPressed: _changeRecognitionLanguage,
+      ),
+    ));
+  }
+
+  /// Opens the language picker and applies the choice right away: forget the
+  /// cached locale and give the recogniser a fresh session.
+  Future<void> _changeRecognitionLanguage() async {
+    await showSttLanguageDialog(context);
+    if (!mounted) return;
+    _sttLocaleId = null; // re-picked from the new choice on the next listen()
+    if (_isListening) {
+      _speech.cancel();
+      _scheduleRestart('language-change');
+    }
   }
 
   /// Copies the diagnostics timeline to the clipboard (status-line long-press).

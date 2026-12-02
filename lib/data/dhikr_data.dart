@@ -21,6 +21,8 @@ const List<Dhikr> kDhikrList = [
       'allah',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'سبحان الله', 'سبحان', 'سبحن',
+      // spellings the recogniser gives non-native pronunciation ("سببهان")
+      'سبهان', 'سببهان', 'هان الله',
     ],
     source: 'Müslim, Mesâcid 146',
   ),

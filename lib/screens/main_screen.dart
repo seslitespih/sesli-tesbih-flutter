@@ -6,6 +6,7 @@ import '../services/locale_service.dart';
 import '../services/custom_dhikr_manager.dart';
 import '../services/review_service.dart';
 import 'feedback_sheet.dart';
+import 'stt_language_dialog.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -142,6 +143,8 @@ class _MainScreenState extends State<MainScreen> {
               switch (v) {
                 case 'feedback':
                   showFeedbackSheet(context);
+                case 'stt':
+                  showSttLanguageDialog(context);
                 case 'rate':
                   ReviewService.instance.openStorePage();
                 case 'privacy':
@@ -152,6 +155,9 @@ class _MainScreenState extends State<MainScreen> {
               _menuItem('feedback', Icons.mail_outline,
                   _ls('Öneri / sorun bildir', 'Send feedback',
                       'اقتراح / الإبلاغ عن مشكلة')),
+              _menuItem('stt', Icons.record_voice_over_outlined,
+                  _ls('Ses tanıma dili', 'Voice recognition language',
+                      'لغة التعرف على الصوت')),
               _menuItem('rate', Icons.star_outline,
                   _ls('Uygulamayı puanla', 'Rate the app', 'قيّم التطبيق')),
               _menuItem('privacy', Icons.info_outline,

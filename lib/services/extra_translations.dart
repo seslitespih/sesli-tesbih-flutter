@@ -72,6 +72,15 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Send': 'Kirim',
     'Thank you! Your message was sent.': 'Terima kasih! Pesan Anda terkirim.',
     'Could not send. Check your internet connection and try again.': 'Gagal mengirim. Periksa koneksi internet Anda lalu coba lagi.',
+    // Recognition language setting (1.5.9)
+    'Voice recognition language': 'Bahasa pengenalan suara',
+    'Not counting your dhikr? Try another language. Choose "Arabic" if you say it with Arabic pronunciation.': 'Zikir tidak terhitung? Coba bahasa lain. Pilih "Arab" jika Anda mengucapkannya dengan lafal Arab.',
+    'Automatic (recommended)': 'Otomatis (disarankan)',
+    'Arabic': 'Arab',
+    'Turkish': 'Turki',
+    'Close': 'Tutup',
+    'Dhikr not counted? Try changing the recognition language.': 'Zikir tidak terhitung? Coba ganti bahasa pengenalan suara.',
+    'Change': 'Ubah',
   },
   'ur': {
     'Starting...': 'شروع ہو رہا ہے...',
@@ -137,6 +146,15 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Send': 'بھیجیں',
     'Thank you! Your message was sent.': 'شکریہ! آپ کا پیغام بھیج دیا گیا۔',
     'Could not send. Check your internet connection and try again.': 'پیغام نہیں بھیجا جا سکا۔ انٹرنیٹ کنکشن چیک کر کے دوبارہ کوشش کریں۔',
+    // Recognition language setting (1.5.9)
+    'Voice recognition language': 'آواز پہچاننے کی زبان',
+    'Not counting your dhikr? Try another language. Choose "Arabic" if you say it with Arabic pronunciation.': 'ذکر گنا نہیں جا رہا؟ دوسری زبان آزمائیں۔ اگر آپ عربی تلفظ میں پڑھتے ہیں تو "عربی" منتخب کریں۔',
+    'Automatic (recommended)': 'خودکار (تجویز کردہ)',
+    'Arabic': 'عربی',
+    'Turkish': 'ترکی',
+    'Close': 'بند کریں',
+    'Dhikr not counted? Try changing the recognition language.': 'ذکر نہیں گنا جا رہا؟ آواز پہچاننے کی زبان بدل کر دیکھیں۔',
+    'Change': 'تبدیل کریں',
   },
   'fr': {
     'Starting...': 'Démarrage...',
@@ -202,5 +220,14 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Send': 'Envoyer',
     'Thank you! Your message was sent.': 'Merci ! Votre message a été envoyé.',
     'Could not send. Check your internet connection and try again.': "Échec de l'envoi. Vérifiez votre connexion Internet et réessayez.",
+    // Recognition language setting (1.5.9)
+    'Voice recognition language': 'Langue de reconnaissance vocale',
+    'Not counting your dhikr? Try another language. Choose "Arabic" if you say it with Arabic pronunciation.': 'Votre dhikr n’est pas compté ? Essayez une autre langue. Choisissez « Arabe » si vous le prononcez à l’arabe.',
+    'Automatic (recommended)': 'Automatique (recommandé)',
+    'Arabic': 'Arabe',
+    'Turkish': 'Turc',
+    'Close': 'Fermer',
+    'Dhikr not counted? Try changing the recognition language.': 'Dhikr non compté ? Essayez de changer la langue de reconnaissance.',
+    'Change': 'Changer',
   },
 };

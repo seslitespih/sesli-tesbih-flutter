@@ -161,6 +161,12 @@ void main() {
       }
     });
 
+    test('non-native spellings of Subhanallah the recogniser really wrote', () {
+      // iOS ar-SA recogniser, English-accented "Subhanallah" (CI experiment)
+      expect(n(1, 'سببهان الله سببهان الله سببهان الله'), 3);
+      expect(n(1, 'سبهان الله'), 1);
+    });
+
     test('Latin keywords still work, Arabic ones do not leak into Latin', () {
       expect(n(5, 'estağfirullah estağfirullah'), 2);
       expect(n(5, 'astağfirulla astafirulla'), 2);
