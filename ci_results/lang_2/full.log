@@ -1,0 +1,107 @@
+[07:56:57] =================== 1. audio loopback ===================
+[32m==>[0m [1mFetching downloads for: [32mblackhole-2ch[39m[0m
+✔︎ Cask blackhole-2ch (0.7.1)
+[32m==>[0m [1mInstalling Cask [32mblackhole-2ch[39m[0m
+[34m==>[0m [1mRunning installer for blackhole-2ch with `sudo` (which may request your password)...[0m
+installer: Package name is BlackHole: Audio Loopback Driver (2ch) 0.7.1
+installer: Installing at base path /
+installer: The install was successful.
+installer: The install requires restarting now.
+🍺  blackhole-2ch was successfully installed!
+[32m==>[0m [1mCaveats[0m
+[34m==>[0m [1mblackhole-2ch[0m
+You must reboot for the installation of blackhole-2ch to take effect.
+✔︎ Bottle switchaudio-osx (1.2.2)
+[34m==>[0m [1mPouring switchaudio-osx--1.2.2.arm64_sequoia.bottle.tar.gz[0m
+🍺  /opt/homebrew/Cellar/switchaudio-osx/1.2.2: 10 files, 91.8KB
+Audio:
+
+    Devices:
+
+        Apple Virtual Sound Device:
+
+          Default Input Device: Yes
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Current SampleRate: 48000
+          Transport: Built-in
+          Input Source: Microphone
+
+        Apple Virtual Sound Device:
+
+          Default Output Device: Yes
+          Default System Output Device: Yes
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Built-in
+          Output Source: Speakers
+
+        BlackHole 2ch:
+
+          Input Channels: 2
+          Manufacturer: Existential Audio Inc.
+          Output Channels: 2
+          Current SampleRate: 48000
+          Transport: Virtual
+          Input Source: Default
+          Output Source: Default
+
+        Null Audio Device:
+
+          Input Channels: 2
+          Manufacturer: Apple Inc.
+          Output Channels: 2
+          Current SampleRate: 44100
+          Transport: Virtual
+          Input Source: Data Source Item 0
+          Output Source: Data Source Item 0
+
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+Apple Virtual Sound Device
+BlackHole 2ch
+Null Audio Device
+input audio device set to "BlackHole 2ch"
+output audio device set to "BlackHole 2ch"
+default input : BlackHole 2ch
+default output: BlackHole 2ch
+[07:57:23] =================== 2. simulator ===================
+using com.apple.CoreSimulator.SimRuntime.iOS-26-2 / iPhone SE (3rd generation)
+UDID=1A85B48F-CECD-47A0-955A-506ACA3DE106
+	Finished
+
+[08:00:10] TCC: grant microphone + speech recognition
+TCC db: /Users/runner/Library/Developer/CoreSimulator/Devices/1A85B48F-CECD-47A0-955A-506ACA3DE106/data/Library/TCC/TCC.db  exists=yes
+CREATE TABLE access (    service        TEXT        NOT NULL,     client         TEXT        NOT NULL,     client_type    INTEGER     NOT NULL,     auth_value     INTEGER     NOT NULL,     auth_reason    INTEGER     NOT NULL,     auth_version   INTEGER     NOT NULL,     csreq          BLOB,     policy_id      INTEGER,     indirect_object_identifier_type    INTEGER,     indirect_object_identifier         TEXT NOT NULL DEFAULT 'UNUSED',     indirect_object_code_identity      BLOB,     flags          INTEGER,     last_modified  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     pid            INTEGER,     pid_version    INTEGER,     boot_uuid      TEXT NOT NULL DEFAULT 'UNUSED',     last_reminded  INTEGER     NOT NULL DEFAULT (CAST(strftime('%s','now') AS INTEGER)),     PRIMARY KEY (service, client, client_type, indirect_object_identifier),    FOREIGN KEY (policy_id) REFERENCES policies(id) ON DELETE CASCADE ON UPDATE CASCADE);
+kTCCServiceLiverpool|com.apple.SeymourServices|2
+kTCCServiceLiverpool|com.apple.voicebankingd|2
+kTCCServiceLiverpool|com.apple.StatusKitAgent|2
+kTCCServiceLiverpool|com.apple.syncdefaultsd|2
+kTCCServiceLiverpool|com.apple.Passbook|2
+kTCCServiceLiverpool|com.apple.willowd|2
+kTCCServiceLiverpool|com.apple.managedassetsd|2
+kTCCServiceLiverpool|com.apple.identityservicesd|2
+kTCCServiceLiverpool|com.apple.homeeventsd|2
+kTCCServiceLiverpool|com.apple.passd|2
+
+[08:02:55] =================== 3. runs ===================
+container: /Users/runner/Library/Developer/CoreSimulator/Devices/1A85B48F-CECD-47A0-955A-506ACA3DE106/data/Containers/Data/Application/50E2909F-3A60-4222-9ADA-63CEE278EF95
+AUTO_DHIKR=1
+AUTO_RESET=1
+STT_CHOICE=tr
+launch: com.sesliTesbih.app: 18808
+Wrote screenshot to: ci_out/first_tr_tr_subhanallah.png
+tr  tr    subhanallah     counted=8   expect=8 sessions=2  locale=tr-TR
+ar  tr    subhanallah     counted=8   expect=8 sessions=1  locale=ar-SA
+[08:07:26] =================== 4. summary ===================
+voice  rec  subhanallah    alhamdulillah  allahuakbar    astaghfirullah lailaha        total/40
+tr     ar   8              -              -              -              -              8
+tr     tr   8              -              -              -              -              8
+[08:07:28] =================== 5. final transcripts (first 2 per run) ===================
+--- raw_ar_tr_subhanallah.txt
+--- raw_tr_tr_subhanallah.txt
+Sübhanallah sübhanallah sübhanallah sübhanallah sübhanallah sübhanallah sübhanallah sübhanallah
+Wrote screenshot to: ci_out/final.png
+[08:07:51] done

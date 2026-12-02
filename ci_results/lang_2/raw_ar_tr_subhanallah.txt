@@ -1,0 +1,53 @@
+2026-12-02 08:06:23.741 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198783739 init available=true permission=true os=ios
+2026-12-02 08:06:23.778 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198783777 cfg forced=ar cfg=MapEntry(AUTO_DHIKR: 1),MapEntry(AUTO_RESET: 1),MapEntry(STT_CHOICE: ar) tmp=/Users/runner/Library/Developer/CoreSimulator/Devices/1A85B48F-CECD-47A0-955A-506ACA3DE106/data/Containers/Data/Application/50E2909F-3A60-4222-9ADA-63CEE278EF95/tmp
+2026-12-02 08:06:23.780 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198783779 listen locale=ar-SA
+2026-12-02 08:06:24.211 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198784210 status listening
+2026-12-02 08:06:28.759 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198788758 burst credit=0
+2026-12-02 08:06:29.746 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198789746 result part n=0 delta=0 credit=0 len=2 "سب"
+2026-12-02 08:06:29.761 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198789761 burst credit=0
+2026-12-02 08:06:30.003 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198790003 result part n=0 delta=0 credit=0 len=4 "سبها"
+2026-12-02 08:06:30.200 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198790200 result part n=0 delta=0 credit=0 len=8 "سبهاالله"
+2026-12-02 08:06:30.301 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198790301 result part n=0 delta=0 credit=0 len=6 "سبالله"
+2026-12-02 08:06:31.849 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198791849 burst credit=0
+2026-12-02 08:06:32.706 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198792706 result part n=0 delta=0 credit=0 len=10 "سبهااللهسب"
+2026-12-02 08:06:32.854 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198792854 burst credit=0
+2026-12-02 08:06:33.017 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198793017 result part n=0 delta=0 credit=0 len=8 "سباللهسب"
+2026-12-02 08:06:33.408 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198793407 result part n=2 delta=2 credit=2 len=20 "سبحاناللهسبحاناللهسب"
+2026-12-02 08:06:33.409 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198793409 count +2 via stt → 2
+2026-12-02 08:06:33.499 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198793499 result part n=0 delta=0 credit=0 len=12 "سباللهسبالله"
+2026-12-02 08:06:33.607 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198793607 result part n=2 delta=0 credit=0 len=18 "سبحاناللهسبحانالله"
+2026-12-02 08:06:35.050 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198795050 burst credit=0
+2026-12-02 08:06:35.905 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198795905 result part n=3 delta=1 credit=1 len=23 "سبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:35.905 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198795905 count +1 via stt → 3
+2026-12-02 08:06:35.957 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198795957 burst credit=0
+2026-12-02 08:06:36.637 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198796637 result part n=3 delta=0 credit=0 len=27 "سبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:36.712 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198796712 result part n=3 delta=0 credit=0 len=27 "سبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:38.250 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198798250 burst credit=0
+2026-12-02 08:06:39.092 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799092 result part n=4 delta=1 credit=1 len=32 "سبحاناللهسبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:39.092 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799092 count +1 via stt → 4
+2026-12-02 08:06:39.156 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799156 burst credit=0
+2026-12-02 08:06:39.603 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799603 result part n=4 delta=0 credit=0 len=36 "سبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:39.703 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799703 result part n=4 delta=0 credit=0 len=36 "سبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:39.792 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198799792 result part n=4 delta=0 credit=0 len=36 "سبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:41.356 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198801356 burst credit=0
+2026-12-02 08:06:42.250 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198802249 burst credit=0
+2026-12-02 08:06:42.301 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198802301 result part n=5 delta=1 credit=1 len=41 "سبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:42.301 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198802301 count +1 via stt → 5
+2026-12-02 08:06:42.794 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198802794 result part n=5 delta=0 credit=0 len=45 "سبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:42.901 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198802901 result part n=5 delta=0 credit=0 len=45 "سبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:44.457 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198804457 burst credit=0
+2026-12-02 08:06:45.200 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198805200 result part n=6 delta=1 credit=1 len=50 "…حاناللهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:45.200 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198805200 count +1 via stt → 6
+2026-12-02 08:06:45.449 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198805449 burst credit=0
+2026-12-02 08:06:45.903 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198805902 result part n=6 delta=0 credit=0 len=54 "…للهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:47.657 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198807657 burst credit=0
+2026-12-02 08:06:48.517 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198808516 result part n=7 delta=1 credit=1 len=59 "…حاناللهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:48.517 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198808517 count +1 via stt → 7
+2026-12-02 08:06:48.555 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198808555 burst credit=0
+2026-12-02 08:06:49.200 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198809200 result part n=7 delta=0 credit=0 len=63 "…للهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:06:50.752 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198810752 burst credit=0
+2026-12-02 08:06:51.600 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198811600 result part n=8 delta=1 credit=1 len=68 "…حاناللهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحان"
+2026-12-02 08:06:51.600 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198811600 count +1 via stt → 8
+2026-12-02 08:06:51.658 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198811658 burst credit=0
+2026-12-02 08:06:52.219 Df Runner[20689:107e7] (Flutter) flutter: DIAG 1796198812219 result part n=8 delta=0 credit=0 len=72 "…للهسبحاناللهسبحاناللهسبحاناللهسبحاناللهسبحانالله"
+2026-12-02 08:07:10.190 Df log[22737:0] [com.apple.log:] log run noninteractively, parent: 15062 (launchd_sim), args: 'log' 'show' '--style' 'compact' '--info' '--debug' '--last' '5m' '--predicate' 'eventMessage CONTAINS "flutter: DIAG"'
