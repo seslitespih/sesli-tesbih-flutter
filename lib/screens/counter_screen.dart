@@ -298,7 +298,10 @@ class _CounterScreenState extends State<CounterScreen>
     // Kaldığı yerden devam: sayı her artışta kaydediliyordu ama açılışta 0'dan
     // başlatılıyordu → uygulama kapanınca sayım kayboluyordu (App Store yorumu
     // 5 Eki: "saydıklarım kayıt olmuyor"). Sıfırlamak için Sıfırla düğmesi var.
-    final savedCount = prefs.getInt('count_${dhikr.id}') ?? 0;
+    // TEST BRANCH ONLY: AUTO_RESET=1 starts every launch at 0.
+    final savedCount = Platform.environment['AUTO_RESET'] == '1'
+        ? 0
+        : (prefs.getInt('count_${dhikr.id}') ?? 0);
 
     if (mounted) {
       setState(() {
@@ -429,6 +432,13 @@ class _CounterScreenState extends State<CounterScreen>
           available: locales.map((l) => l.localeId).toList(),
           systemLocaleId: systemId,
         );
+        // TEST BRANCH ONLY: STT_CHOICE=tr|ar forces the recogniser language.
+        final forced = Platform.environment['STT_CHOICE'];
+        if (forced == 'tr' || forced == 'ar') {
+          localeId = pickSttLocaleId(
+              appLanguage: forced!,
+              available: locales.map((l) => l.localeId).toList());
+        }
       } catch (_) {}
       _sttLocaleId = localeId;
     }
@@ -525,6 +535,7 @@ class _CounterScreenState extends State<CounterScreen>
     if (!mounted || !_isListening) return;
     final text = result.recognizedWords;
     if (text.isEmpty) return;
+    if (result.finalResult) _log('raw', text); // TEST BRANCH ONLY
     // Any text means the recogniser is alive and hearing speech: whatever
     // restarted before was healthy, not a failure loop.
     _restartPolicy.noteProgress();
