@@ -23,7 +23,11 @@ env:
 
 jobs:
   sim-test:
-    name: Recogniser language test
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ["arMA arSA", "ur tr", "en fr", "id"]
+    name: Recogniser language test (${{ matrix.group }})
     runs-on: macos-15
     timeout-minutes: 110
 
@@ -76,25 +80,24 @@ jobs:
         run: bash ci/ios_lang_test.sh
         env:
           RECS:    ${{ vars.LT_RECS || 'tr ar' }}
-          VOICES:  ${{ vars.LT_VOICES || 'arMA arSA ur tr en fr id' }}
+          VOICES:  ${{ matrix.group }}
           PHRASES: ${{ vars.LT_PHRASES || 'subhanallah alhamdulillah allahuakbar astaghfirullah lailaha' }}
 
       - name: Commit results back to the branch
         if: always()
         run: |
-          mkdir -p ci_results/lang_${GITHUB_RUN_NUMBER}
-          cp -r ci_out/*.txt ci_out/*.png ci_out/*.csv ci_out/full.log ci_results/lang_${GITHUB_RUN_NUMBER}/ 2>/dev/null || true
+          mkdir -p ci_results/lang_${GITHUB_RUN_NUMBER}_${{ strategy.job-index }}
+          cp -r ci_out/*.txt ci_out/*.png ci_out/*.csv ci_out/full.log ci_results/lang_${GITHUB_RUN_NUMBER}_${{ strategy.job-index }}/ 2>/dev/null || true
           git config user.name  "pace-test-bot"
           git config user.email "pace-test-bot@users.noreply.github.com"
           git add -f ci_results
           git commit -m "ci: ios language test results [skip ci]" || echo "nothing to commit"
-          git pull --rebase origin ios-lang-test || true
-          git push origin HEAD:ios-lang-test || true
+          for i in 1 2 3 4; do git pull --rebase origin ios-lang-test && git push origin HEAD:ios-lang-test && break; sleep $((RANDOM % 20 + 5)); done || true
 
       - name: Upload results
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ios-lang-results
+          name: ios-lang-results-${{ strategy.job-index }}
           path: ci_out/
           if-no-files-found: ignore

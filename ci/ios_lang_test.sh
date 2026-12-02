@@ -61,7 +61,7 @@ sleep 6
 
 log "=================== 3. runs ==================="
 capture() {  # $1 = output file: the DIAG lines of the LAST app launch
-  xcrun simctl spawn "$UDID" log show --style compact --info --debug --last 5m \
+  xcrun simctl spawn "$UDID" log show --style compact --info --debug --last 100s \
     --predicate 'eventMessage CONTAINS "flutter: DIAG"' > "$1.all" 2>&1
   local n
   n=$(grep -n "DIAG [0-9]* init " "$1.all" | tail -1 | cut -d: -f1)
