@@ -1,4 +1,4 @@
-import 'dart:io' show Platform;
+import '../services/test_hooks.dart';
 import 'package:flutter/material.dart';
 import '../main.dart';
 import '../models/dhikr.dart';
@@ -23,7 +23,7 @@ class _MainScreenState extends State<MainScreen> {
     super.initState();
     _loadDhikr();
     // TEST BRANCH ONLY: SIMCTL_CHILD_AUTO_DHIKR=<id> opens that counter at once.
-    final autoDhikr = int.tryParse(Platform.environment['AUTO_DHIKR'] ?? '') ?? 0;
+    final autoDhikr = int.tryParse(testConfig()['AUTO_DHIKR'] ?? '') ?? 0;
     if (autoDhikr > 0) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) Navigator.pushNamed(context, '/counter', arguments: autoDhikr);

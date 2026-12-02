@@ -69,6 +69,7 @@ capture() {  # $1 = output file: the DIAG lines of the LAST app launch
   rm -f "$1.all"
 }
 
+FIRST=1
 RECS="${RECS:-tr ar}"
 VOICES="${VOICES:-arMA arSA ur tr en fr id}"
 PHRASES="${PHRASES:-subhanallah alhamdulillah allahuakbar astaghfirullah lailaha}"
@@ -78,11 +79,21 @@ run_one() {  # rec voice phrase
   local rec=$1 v=$2 p=$3 id
   case "$p" in subhanallah) id=1;; alhamdulillah) id=2;; allahuakbar) id=3;; astaghfirullah) id=5;; lailaha) id=4;; esac
   local f="$OUT/raw_${rec}_${v}_${p}.txt"
-  SIMCTL_CHILD_AUTO_DHIKR=$id SIMCTL_CHILD_AUTO_RESET=1 SIMCTL_CHILD_STT_CHOICE=$rec \
-    xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" > /dev/null 2>&1
+  xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
+  local CONT; CONT=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>&1)
+  mkdir -p "$CONT/tmp"
+  printf 'AUTO_DHIKR=%s
+AUTO_RESET=1
+STT_CHOICE=%s
+' "$id" "$rec" > "$CONT/tmp/lang_test.txt"
+  [ "$FIRST" = 1 ] && { echo "container: $CONT"; cat "$CONT/tmp/lang_test.txt"; }
+  local LAUNCH
+  LAUNCH=$(SIMCTL_CHILD_AUTO_DHIKR=$id SIMCTL_CHILD_AUTO_RESET=1 SIMCTL_CHILD_STT_CHOICE=$rec     xcrun simctl launch --terminate-running-process "$UDID" "$BUNDLE" 2>&1)
+  [ "$FIRST" = 1 ] && echo "launch: $LAUNCH"
   sleep 9
   afplay "ci_audio_lang/${v}__${p}.wav" > /dev/null 2>&1
   sleep 8
+  [ "$FIRST" = 1 ] && { xcrun simctl io "$UDID" screenshot "$OUT/first_${rec}_${v}_${p}.png" 2>&1 | tail -1; FIRST=0; }
   capture "$f"
   local final lis loc
   final=$(grep -E "DIAG [0-9]+ count " "$f" | tail -1 | sed -E 's/.*→ ([0-9]+).*/\1/'); final=${final:-0}

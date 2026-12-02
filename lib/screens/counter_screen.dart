@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show Platform;
+import 'dart:io' show Platform, Directory;
 import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
@@ -20,6 +20,7 @@ import '../services/dhikr_matcher.dart';
 import '../services/locale_service.dart';
 import '../services/review_service.dart';
 import '../services/stt_locale.dart';
+import '../services/test_hooks.dart';
 import '../services/stt_diagnostics.dart';
 import '../services/stt_restart_policy.dart';
 import '../services/stt_stall_watchdog.dart';
@@ -299,7 +300,7 @@ class _CounterScreenState extends State<CounterScreen>
     // başlatılıyordu → uygulama kapanınca sayım kayboluyordu (App Store yorumu
     // 5 Eki: "saydıklarım kayıt olmuyor"). Sıfırlamak için Sıfırla düğmesi var.
     // TEST BRANCH ONLY: AUTO_RESET=1 starts every launch at 0.
-    final savedCount = Platform.environment['AUTO_RESET'] == '1'
+    final savedCount = testConfig()['AUTO_RESET'] == '1'
         ? 0
         : (prefs.getInt('count_${dhikr.id}') ?? 0);
 
@@ -433,7 +434,8 @@ class _CounterScreenState extends State<CounterScreen>
           systemLocaleId: systemId,
         );
         // TEST BRANCH ONLY: STT_CHOICE=tr|ar forces the recogniser language.
-        final forced = Platform.environment['STT_CHOICE'];
+        final forced = testConfig()['STT_CHOICE'];
+        _log('cfg', 'forced=$forced cfg=${testConfig().entries.where((e) => e.key.startsWith('AUTO') || e.key.startsWith('STT')).join(',')} tmp=${Directory.systemTemp.path}');
         if (forced == 'tr' || forced == 'ar') {
           localeId = pickSttLocaleId(
               appLanguage: forced!,
