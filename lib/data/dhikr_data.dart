@@ -14,6 +14,8 @@ const List<Dhikr> kDhikrList = [
       'sübhan', 'subhan', 'süphan', 'suphan',
       'siphan', 'sifan', 'sipan',
       'nallah', 'bhan', 'ubhan', 'sub', 'sub han',
+      // French / English / Indonesian recognisers
+      'soubhan', 'subhana allah',
       // Every rep ENDS in "allah", and the iOS recogniser often writes a rep as
       // just "allah" ("…subhanallah subhanallah allah allah suphanallah…"),
       // dropping the "subhan". Measured in the iOS simulator: counting "allah"
@@ -70,6 +72,7 @@ const List<Dhikr> kDhikrList = [
       'lailaheillallah', 'la ilahe illallah',
       'lailah', 'laila', 'la ilahe',
       'illallah', 'llallah', 'lailahei',
+      'la ilaha illallah', 'laa ilaaha', 'la ilaha',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'لا إله إلا الله', 'لا إله', 'إلا الله',
     ],
@@ -107,6 +110,7 @@ const List<Dhikr> kDhikrList = [
       'allahümme salli ala muhammed', 'salli ala seyyidina',
       'allahümme salli', 'sallallahu aleyhi',
       'salli', 'seyyidina', 'muhammed',
+      'allahumma salli', 'sallallahu alayhi', 'sayyidina', 'muhammad',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'اللهم صل على محمد', 'اللهم صل', 'صل على', 'محمد',
       'صلى الله عليه وسلم',
@@ -137,6 +141,7 @@ const List<Dhikr> kDhikrList = [
       'hasbünallah', 'hasbunallah', 'hasbinallah',
       'hasbünal', 'hasbunal', 'hasbün', 'hasbun',
       'nallah', 'hasb',
+      'hasbuna', 'nimal wakil', 'wanimal wakil',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'حسبنا الله', 'حسبنا', 'ونعم الوكيل', 'نعم الوكيل',
     ],
@@ -155,6 +160,7 @@ const List<Dhikr> kDhikrList = [
       'rabbiyel azim', 'rabbi azim', 'rabi azim',
       'rabbiy', 'rabbi', 'rabi',
       'azim', 'azım',
+      'azeem', 'adhim', 'adzim', 'rabbiyal',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'سبحان ربي العظيم', 'ربي العظيم', 'العظيم', 'سبحان ربي',
     ],
@@ -206,6 +212,7 @@ const List<Dhikr> kDhikrList = [
       'la havle vela', 'la havle', 'havle vela',
       'havle', 'kuvvete', 'kuvvet',
       'illabillah', 'illallah',
+      'la hawla', 'hawla', 'haula', 'quwwata', 'kuwwata',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'لا حول ولا قوة إلا بالله', 'لا حول', 'ولا قوة', 'إلا بالله', 'حول',
     ],
@@ -241,6 +248,7 @@ const List<Dhikr> kDhikrList = [
       'hasbiyallahu la ilahe', 'hasbiyallah', 'hasbiyallahu',
       'hasbiya', 'hasbi',
       'hasbiy', 'tevekkelt',
+      'tawakkaltu', 'tawakkalt',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'حسبي الله', 'حسبي', 'عليه توكلت', 'توكلت',
     ],
@@ -292,6 +300,7 @@ const List<Dhikr> kDhikrList = [
       'tevbe estağfirullah', 'tövbe estağfirullah',
       'tövbe', 'tevbe', 'etübü',
       'tovbe', 'tevb', 'etub',
+      'atubu', 'wa atubu', 'atubu ilayh', 'tawbah',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'أستغفر الله وأتوب إليه', 'أتوب إليه', 'أتوب', 'توبة',
     ],
@@ -369,6 +378,7 @@ const List<Dhikr> kDhikrList = [
       'kulhu allahu', 'kulhu allah',
       'külhü', 'kulhü', 'kulhu',
       'kulh', 'kul hu', 'kul hü',
+      'qul huwa', 'qulhu', 'qul hu', 'huwallahu ahad', 'huwa allahu ahad',
       // Arabic script (the Arabic recogniser writes Arabic letters)
       'قل هو الله أحد', 'قل هو الله', 'قل هو', 'هو الله أحد',
     ],

@@ -1,5 +1,6 @@
-/// Which speech-recognition language the counter listens in.
-/// Pure Dart so it can be unit-tested (see test/stt_locale_test.dart).
+/// Which speech-recognition languages the counter listens in, and in what
+/// order it tries them. Pure Dart so it can be unit-tested
+/// (see test/stt_locale_test.dart).
 library;
 
 /// Lower-cases and unifies the separator: "ar-MA", "ar_MA" and "AR_ma" are one id.
@@ -10,66 +11,160 @@ bool _isLanguage(String id, String language) {
   return c == language || c.startsWith('${language}_');
 }
 
+String _languageOf(String id) => _canon(id).split('_').first;
+
 /// App languages whose users read and chant the Arabic script. For them the
-/// Arabic recogniser is the default (see [pickSttLocaleId]).
+/// Arabic recogniser is tried first.
 const Set<String> kArabicRecogniserLanguages = {'ar', 'ur'};
 
-/// What the menu lets the user choose (stored by [SttLanguageChoice]).
+/// What the menu lets the user choose (stored by SttLanguageChoice).
 const String kSttAuto = 'auto';
 const String kSttArabic = 'ar';
 const String kSttTurkish = 'tr';
-const List<String> kSttChoices = [kSttAuto, kSttArabic, kSttTurkish];
+const String kSttIndonesian = 'id';
+const String kSttEnglish = 'en';
+const String kSttFrench = 'fr';
+const String kSttUrdu = 'ur';
+const List<String> kSttChoices = [
+  kSttAuto,
+  kSttArabic,
+  kSttTurkish,
+  kSttIndonesian,
+  kSttUrdu,
+  kSttEnglish,
+  kSttFrench,
+];
 
-/// Returns the recogniser locale id to hand to `listen()`, or '' for "the
-/// device default".
+/// The tag asked for when the recogniser did not list a variant itself.
+const Map<String, String> kSttDefaultTags = {
+  'ar': 'ar-SA',
+  'tr': 'tr-TR',
+  'id': 'id-ID',
+  'en': 'en-US',
+  'fr': 'fr-FR',
+  'ur': 'ur-PK',
+  'de': 'de-DE',
+  'ru': 'ru-RU',
+  'ms': 'ms-MY',
+  'fa': 'fa-IR',
+  'bn': 'bn-BD',
+  'hi': 'hi-IN',
+};
+
+/// Ordered recogniser locales to try. The first one is used to start; the
+/// counter moves on to the next when the recogniser rejects a language, and —
+/// in automatic mode — when the user clearly speaks but the recogniser never
+/// produces the dhikr (see SttLanguageRotator). '' means "the device's default
+/// recogniser language" and is always the last resort.
 ///
-/// The counter used to listen in Turkish for EVERYONE, on the theory that the
-/// Turkish model spells "sübhanallah" in Latin letters the matcher understands.
-/// For a person who chants in Arabic that is the wrong ear: v1.5.6 feedback from
-/// a Moroccan user said only "سبحان الله" registered, never "أستغفر الله" or the
-/// rest. The matcher now reads Arabic script too (dhikr_matcher.dart), so users
-/// whose app language is in [kArabicRecogniserLanguages] get the Arabic
-/// recogniser, which knows these phrases perfectly. Everyone else keeps the
-/// Turkish model unless they pick Arabic themselves ([choice]).
+/// WHY NOT JUST `locales()`
+/// ------------------------
+/// On Android 13+ the plugin lists only the languages installed for OFFLINE
+/// recognition, and on phones without on-device recognition it never answers
+/// at all. The online Google recogniser understands far more. So on Android a
+/// language missing from [available] is still requested by its standard tag;
+/// only iOS ([availableIsComplete]) gives a list that really means "no".
 ///
-/// [choice] is the user's own setting: [kSttAuto] follows the app language,
-/// [kSttArabic] / [kSttTurkish] force a recogniser (the escape hatch for anyone
-/// whose dhikr is not being counted).
-///
-/// [available] are the ids the recogniser reports (`SpeechToText.locales()`),
-/// [systemLocaleId] the device's own locale (`SpeechToText.systemLocale()`).
+/// ORDER
+/// -----
+/// The dhikr are Arabic phrases. The Turkish model spells them in Latin
+/// letters the matcher knows ("sübhanallah", "estağfirullah"), measured as the
+/// best ear for Turkish speakers; the Arabic model is perfect for Arabic and
+/// Urdu speakers (measured 40/40, where Turkish caught 26/40). Everyone else
+/// starts on Turkish, then Arabic, then their own language — whichever counts
+/// is remembered ([learned]) and used first next time.
+List<String> sttLocaleCandidates({
+  required String appLanguage,
+  required List<String> available,
+  String? systemLocaleId,
+  String choice = kSttAuto,
+  String? learned,
+  bool availableIsComplete = false,
+}) {
+  final out = <String>[];
+  final usedLanguages = <String>{};
+
+  void addLanguage(String language) {
+    if (language.isEmpty || usedLanguages.contains(language)) return;
+    final id = _resolve(language, available, systemLocaleId,
+        availableIsComplete: availableIsComplete);
+    if (id == null) return;
+    usedLanguages.add(language);
+    out.add(id);
+  }
+
+  void addId(String id) {
+    final language = _languageOf(id);
+    if (language.isEmpty || usedLanguages.contains(language)) return;
+    if (availableIsComplete &&
+        available.isNotEmpty &&
+        !available.any((a) => _canon(a) == _canon(id))) {
+      return;
+    }
+    usedLanguages.add(language);
+    out.add(id);
+  }
+
+  final arabicFirst = kArabicRecogniserLanguages.contains(appLanguage);
+  final system = systemLocaleId == null ? '' : _languageOf(systemLocaleId);
+
+  if (choice != kSttAuto && kSttChoices.contains(choice)) {
+    addLanguage(choice);
+  } else if (learned != null && learned.isNotEmpty) {
+    addId(learned);
+  }
+  addLanguage(arabicFirst ? 'ar' : 'tr');
+  addLanguage(arabicFirst ? 'tr' : 'ar');
+  addLanguage(appLanguage);
+  addLanguage(system);
+  out.add(''); // device default recogniser
+  return out;
+}
+
+/// The recogniser id for [language]: the phone's own variant when it is that
+/// language (ar-MA for Morocco understands the local accent best), else the
+/// standard tag, else any listed variant. Null when [availableIsComplete] and
+/// the recogniser does not offer the language at all.
+String? _resolve(String language, List<String> available, String? system,
+    {required bool availableIsComplete}) {
+  final listed = available.where((id) => _isLanguage(id, language)).toList();
+  if (system != null && _isLanguage(system, language)) {
+    for (final id in listed) {
+      if (_canon(id) == _canon(system)) return id;
+    }
+    if (listed.isEmpty && !availableIsComplete) return system;
+  }
+  final def = kSttDefaultTags[language] ?? language;
+  for (final id in listed) {
+    if (_canon(id) == _canon(def)) return id;
+  }
+  if (listed.isNotEmpty) return listed.first;
+  if (availableIsComplete && available.isNotEmpty) return null;
+  return def;
+}
+
+/// First candidate — the language a counter starts in.
 String pickSttLocaleId({
   required String appLanguage,
   required List<String> available,
   String? systemLocaleId,
   String choice = kSttAuto,
-}) {
-  String? firstOf(String language) {
-    for (final id in available) {
-      if (_isLanguage(id, language)) return id;
-    }
-    return null;
-  }
+  String? learned,
+  bool availableIsComplete = false,
+}) =>
+    sttLocaleCandidates(
+      appLanguage: appLanguage,
+      available: available,
+      systemLocaleId: systemLocaleId,
+      choice: choice,
+      learned: learned,
+      availableIsComplete: availableIsComplete,
+    ).first;
 
-  final wantArabic = choice == kSttArabic ||
-      (choice == kSttAuto && kArabicRecogniserLanguages.contains(appLanguage));
-
-  if (wantArabic) {
-    // The device's own Arabic (ar-MA for Morocco, ar-EG …) understands the
-    // local accent best; otherwise Saudi Arabic as the neutral standard.
-    final sys = systemLocaleId;
-    if (sys != null && _isLanguage(sys, 'ar')) {
-      for (final id in available) {
-        if (_canon(id) == _canon(sys)) return id;
-      }
-    }
-    for (final id in available) {
-      if (_canon(id) == 'ar_sa') return id;
-    }
-    final ar = firstOf('ar');
-    if (ar != null) return ar;
-    // No Arabic recogniser on this device → fall through to Turkish.
-  }
-
-  return firstOf('tr') ?? '';
+/// Recogniser locale list, fetched once per app run: `locales()` can take
+/// seconds on Android (an ordered broadcast) or never answer (Android 13+
+/// without on-device recognition), so a counter must not wait for it twice.
+class SttLocaleCache {
+  static List<String>? available;
+  static void reset() => available = null;
 }

@@ -81,6 +81,11 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Close': 'Tutup',
     'Dhikr not counted? Try changing the recognition language.': 'Zikir tidak terhitung? Coba ganti bahasa pengenalan suara.',
     'Change': 'Ubah',
+    // 1.6.0
+    'The counter\'s technical log is attached so we can find the problem (not what you said).': 'Log teknis penghitung ikut dilampirkan agar kami bisa menemukan masalahnya (tanpa ucapan Anda).',
+    'Trying another recognition language...': 'Mencoba bahasa pengenalan lain...',
+    'Speech recognition not found · install or update the Google app': 'Pengenalan suara tidak ditemukan · pasang atau perbarui aplikasi Google',
+    'Check your internet connection': 'Periksa koneksi internet Anda',
   },
   'ur': {
     'Starting...': 'شروع ہو رہا ہے...',
@@ -155,6 +160,11 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Close': 'بند کریں',
     'Dhikr not counted? Try changing the recognition language.': 'ذکر نہیں گنا جا رہا؟ آواز پہچاننے کی زبان بدل کر دیکھیں۔',
     'Change': 'تبدیل کریں',
+    // 1.6.0
+    'The counter\'s technical log is attached so we can find the problem (not what you said).': 'مسئلہ تلاش کرنے کے لیے کاؤنٹر کا تکنیکی ریکارڈ بھی ساتھ جاتا ہے (آپ کے کہے ہوئے الفاظ نہیں)۔',
+    'Trying another recognition language...': 'پہچان کی دوسری زبان آزمائی جا رہی ہے...',
+    'Speech recognition not found · install or update the Google app': 'آواز کی شناخت نہیں ملی · Google ایپ انسٹال یا اپ ڈیٹ کریں',
+    'Check your internet connection': 'اپنا انٹرنیٹ کنکشن چیک کریں',
   },
   'fr': {
     'Starting...': 'Démarrage...',
@@ -229,5 +239,10 @@ const Map<String, Map<String, String>> kExtraTranslations = {
     'Close': 'Fermer',
     'Dhikr not counted? Try changing the recognition language.': 'Dhikr non compté ? Essayez de changer la langue de reconnaissance.',
     'Change': 'Changer',
+    // 1.6.0
+    'The counter\'s technical log is attached so we can find the problem (not what you said).': 'Le journal technique du compteur est joint pour trouver le problème (sans ce que vous avez dit).',
+    'Trying another recognition language...': 'Essai d\'une autre langue de reconnaissance...',
+    'Speech recognition not found · install or update the Google app': 'Reconnaissance vocale introuvable · installez ou mettez à jour l\'app Google',
+    'Check your internet connection': 'Vérifiez votre connexion internet',
   },
 };

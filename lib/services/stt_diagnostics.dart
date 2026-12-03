@@ -7,8 +7,9 @@
 /// restarts, results, credited reps) with timestamps, so one copy-paste from
 /// the phone shows the sequence that went wrong.
 ///
-/// Plain Dart on purpose: no plugins, unit-testable, and nothing leaves the
-/// device unless the user copies the text out themselves.
+/// Plain Dart on purpose: no plugins, unit-testable. Nothing leaves the
+/// device unless the user copies it out or sends in-app feedback; feedback
+/// carries only [dumpTechnical] — events and error codes, no recognised text.
 class SttDiagnostics {
   SttDiagnostics({this.capacity = 400});
 
@@ -44,6 +45,31 @@ class SttDiagnostics {
     _counters.clear();
     _startMs = -1;
     _dropped = 0;
+  }
+
+  /// Technical report of the last counter visit, attached to in-app feedback
+  /// so a "doesn't hear me" message arrives with the cause. Set when a
+  /// counter closes; never contains what the user said (see [dumpTechnical]).
+  static String lastTechnicalReport = '';
+
+  static final RegExp _quoted = RegExp(r'"[^"]*"');
+
+  /// Like [dump] but without recognised text (quoted transcript tails are
+  /// removed) and limited to the last [maxEvents] events, small enough to
+  /// travel with a feedback message.
+  String dumpTechnical({String header = '', int maxEvents = 80}) {
+    final b = StringBuffer();
+    if (header.isNotEmpty) b.writeln(header);
+    final names = _counters.keys.toList()..sort();
+    b.writeln('counters: '
+        '${names.map((n) => '$n=${_counters[n]}').join(' ')}');
+    final from = _entries.length > maxEvents ? _entries.length - maxEvents : 0;
+    for (final e in _entries.sublist(from)) {
+      final s = (e.ms / 1000).toStringAsFixed(1);
+      final d = e.detail.replaceAll(_quoted, '').trim();
+      b.writeln('$s ${e.tag}${d.isEmpty ? '' : ' $d'}');
+    }
+    return b.toString();
   }
 
   /// Human-readable report: a header the caller fills in (platform, app

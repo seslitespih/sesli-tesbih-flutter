@@ -173,4 +173,47 @@ void main() {
       expect(n(5, 'bugün hava çok güzel'), 0);
     });
   });
+
+  group('other recognisers spell the same dhikr their own way', () {
+    int n(int id, String text) => countDhikrOccurrences(text, kw(id));
+
+    test('English / Indonesian / French spellings count', () {
+      expect(n(5, 'astaghfirou allah astaghfirou allah'), 2);
+      expect(n(4, 'laa ilaaha illallaah'), 1);
+      expect(n(12, 'la hawla wa la quwwata illa billah'), 1);
+      expect(n(12, 'laa haula walaa quwwata illaa billaah'), 1);
+      expect(n(22, 'qul huwa allahu ahad'), 1);
+      expect(n(17, 'astaghfirullah wa atubu ilayh'), 1);
+      expect(n(6, 'allahumma salli ala muhammad'), 1);
+      expect(n(9, 'subhana rabbiyal adzim'), 1);
+      expect(n(8, 'hasbunallah wa nimal wakil'), 1);
+      expect(n(2, 'al hamdou lillah'), 1);
+      expect(n(3, 'allahou akbar allahou akbar'), 2);
+    });
+
+    test('sound-alike folding unifies the spellings', () {
+      expect(foldDhikrSound('astaghfirullah'), foldDhikrSound('estagfirullah'));
+      expect(foldDhikrSound('kulhuvallahu'), foldDhikrSound('qulhuwallahu'));
+      expect(foldDhikrSound('laailaahaillallaah'), foldDhikrSound('lailahaillallah'));
+      expect(foldDhikrSound('سبحان الله'), 'سبحان اله');
+    });
+
+    test('the fallback never changes text that already counts', () {
+      expect(n(1, 'sübhanallah sübhanallah sübhanallah'), 3);
+      expect(n(7, 'allah allah'), 2);
+    });
+
+    test('ordinary talk in any language still counts nothing', () {
+      for (final talk in [
+        'what is the weather like today',
+        'je vais au marché demain matin',
+        'saya mau pergi ke pasar besok',
+        'bugün hava çok güzel',
+      ]) {
+        for (final id in [1, 2, 3, 4, 5, 8, 12, 17, 22]) {
+          expect(n(id, talk), 0, reason: 'dhikr $id: "$talk"');
+        }
+      }
+    });
+  });
 }

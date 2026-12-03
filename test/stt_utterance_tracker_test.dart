@@ -22,6 +22,35 @@ void main() {
       );
 
   group('Android session restart', () {
+    test('quick identical reps after a consumed final all count', () {
+      // 1.6.0: the counter cancels the finished Android session right after
+      // its final and re-opens the mic, so the next "sübhanallah" can arrive
+      // well inside the re-delivery window. It is new speech.
+      final t = SttUtteranceTracker();
+      var total = 0;
+      for (var rep = 0; rep < 5; rep++) {
+        total += feed(t, 'sübhanallah', 1000 + rep * 1300, isFinal: true);
+        t.markFinalConsumed();
+      }
+      expect(total, 5);
+    });
+
+    test('without the consumed mark, an identical final stays a duplicate', () {
+      final t = SttUtteranceTracker();
+      var total = feed(t, 'sübhanallah', 1000, isFinal: true);
+      total += feed(t, 'sübhanallah', 2300, isFinal: true);
+      expect(total, 1);
+    });
+
+    test('the consumed mark is a no-op for the iOS cumulative transcript', () {
+      final t = SttUtteranceTracker(cumulativeTranscript: true);
+      var total = feed(t, 'sübhanallah', 1000);
+      t.markFinalConsumed();
+      // a re-delivery of the same transcript must still add nothing
+      total += feed(t, 'sübhanallah', 1200);
+      expect(total, 1);
+    });
+
     test('three spoken dhikr count exactly three (the 1.5.1 bug)', () {
       final t = SttUtteranceTracker();
       var total = 0;

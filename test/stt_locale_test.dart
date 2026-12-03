@@ -4,7 +4,7 @@ import 'package:sesli_tesbih/services/stt_locale.dart';
 void main() {
   const android = ['en_US', 'tr_TR', 'ar_SA', 'ar_MA', 'ar_EG', 'fr_FR'];
 
-  test('Latin-script app languages keep the Turkish recogniser', () {
+  test('Latin-script app languages start on the Turkish recogniser', () {
     for (final lang in ['tr', 'en', 'id', 'fr']) {
       expect(
           pickSttLocaleId(appLanguage: lang, available: android,
@@ -34,7 +34,7 @@ void main() {
     expect(pickSttLocaleId(appLanguage: 'ar', available: android), 'ar_SA');
   });
 
-  test('device Arabic not offered → another Arabic, never nothing', () {
+  test('device Arabic not offered → another listed Arabic', () {
     expect(
         pickSttLocaleId(
             appLanguage: 'ar',
@@ -43,21 +43,82 @@ void main() {
         'ar_AE');
   });
 
-  test('no Arabic recogniser at all → Turkish, then device default', () {
-    expect(
-        pickSttLocaleId(appLanguage: 'ar', available: ['tr_TR', 'en_US']),
-        'tr_TR');
-    expect(pickSttLocaleId(appLanguage: 'ar', available: ['en_US']), '');
-    expect(pickSttLocaleId(appLanguage: 'tr', available: []), '');
+  group('Android lists only OFFLINE languages (or nothing at all)', () {
+    test('a language missing from the list is still asked for by tag', () {
+      expect(
+          pickSttLocaleId(appLanguage: 'ar', available: ['tr_TR', 'en_US']),
+          'ar-SA');
+      expect(pickSttLocaleId(appLanguage: 'tr', available: ['en_US']),
+          'tr-TR');
+    });
+
+    test('locales() never answered → standard tags, never ""', () {
+      expect(pickSttLocaleId(appLanguage: 'tr', available: []), 'tr-TR');
+      expect(
+          pickSttLocaleId(
+              appLanguage: 'ar', available: [], systemLocaleId: 'ar-MA'),
+          'ar-MA');
+    });
   });
 
-  test('Urdu follows Arabic: same script, Arabic dhikr', () {
-    expect(pickSttLocaleId(appLanguage: 'ur', available: android), 'ar_SA');
-    // …and an Urdu phone (ur_PK) is not mistaken for an Arabic one
-    expect(
-        pickSttLocaleId(
-            appLanguage: 'ur', available: android, systemLocaleId: 'ur_PK'),
-        'ar_SA');
+  group('iOS lists every language its recogniser has', () {
+    test('a language it does not offer is skipped', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'ur',
+              available: ['ar-SA', 'tr-TR', 'en-US'],
+              systemLocaleId: 'ur-PK',
+              availableIsComplete: true),
+          ['ar-SA', 'tr-TR', '']); // no Urdu recogniser on iOS
+    });
+  });
+
+  group('the order of languages tried', () {
+    test('Turkish user: Turkish, Arabic, then the device default', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'tr', available: android, systemLocaleId: 'tr-TR'),
+          ['tr_TR', 'ar_SA', '']);
+    });
+
+    test('English user: Turkish, Arabic, English, device default', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'en', available: android, systemLocaleId: 'en-GB'),
+          ['tr_TR', 'ar_SA', 'en_US', '']);
+    });
+
+    test('Indonesian app on a German phone tries both of their languages', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'id', available: [], systemLocaleId: 'de-DE'),
+          ['tr-TR', 'ar-SA', 'id-ID', 'de-DE', '']);
+    });
+
+    test('Urdu user: Arabic first, then Turkish, then Urdu', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'ur', available: [], systemLocaleId: 'ur-PK'),
+          ['ar-SA', 'tr-TR', 'ur-PK', '']);
+    });
+
+    test('the language that counted last time goes first', () {
+      expect(
+          sttLocaleCandidates(
+              appLanguage: 'tr',
+              available: android,
+              systemLocaleId: 'tr-TR',
+              learned: 'ar_SA'),
+          ['ar_SA', 'tr_TR', '']);
+    });
+
+    test('the device default is always the last resort', () {
+      for (final lang in ['tr', 'en', 'ar', 'ur', 'id', 'fr']) {
+        final c = sttLocaleCandidates(appLanguage: lang, available: android);
+        expect(c.last, '', reason: lang);
+        expect(c.where((id) => id.isEmpty), hasLength(1), reason: lang);
+      }
+    });
   });
 
   group('a choice made in the menu overrides the app language', () {
@@ -91,6 +152,23 @@ void main() {
       }
     });
 
+    test('Indonesian, English, French and Urdu can be forced too', () {
+      expect(pickSttLocaleId(appLanguage: 'tr', available: [], choice: kSttIndonesian), 'id-ID');
+      expect(pickSttLocaleId(appLanguage: 'tr', available: android, choice: kSttEnglish), 'en_US');
+      expect(pickSttLocaleId(appLanguage: 'tr', available: android, choice: kSttFrench), 'fr_FR');
+      expect(pickSttLocaleId(appLanguage: 'tr', available: [], choice: kSttUrdu), 'ur-PK');
+    });
+
+    test('a manual choice ignores what was learned', () {
+      expect(
+          pickSttLocaleId(
+              appLanguage: 'tr',
+              available: android,
+              choice: kSttTurkish,
+              learned: 'ar_SA'),
+          'tr_TR');
+    });
+
     test('auto behaves like no choice at all', () {
       for (final lang in ['tr', 'en', 'ar', 'ur', 'id', 'fr']) {
         expect(
@@ -101,13 +179,15 @@ void main() {
       }
     });
 
-    test('forced Arabic on a phone without Arabic falls back to Turkish', () {
+    test('forced Arabic on an iOS device without Arabic falls back to Turkish',
+        () {
       expect(
           pickSttLocaleId(
               appLanguage: 'en',
-              available: ['tr_TR', 'en_US'],
-              choice: kSttArabic),
-          'tr_TR');
+              available: ['tr-TR', 'en-US'],
+              choice: kSttArabic,
+              availableIsComplete: true),
+          'tr-TR');
     });
   });
 }

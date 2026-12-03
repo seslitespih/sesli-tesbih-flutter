@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -20,8 +21,8 @@ import '../services/custom_dhikr_manager.dart';
 import '../services/dhikr_matcher.dart';
 import '../services/locale_service.dart';
 import '../services/review_service.dart';
-import '../services/no_match_hint.dart';
 import '../services/stt_language_choice.dart';
+import '../services/stt_language_rotator.dart';
 import '../services/stt_locale.dart';
 import '../services/stt_diagnostics.dart';
 import '../services/stt_restart_policy.dart';
@@ -119,10 +120,25 @@ class _CounterScreenState extends State<CounterScreen>
   /// recogniser stops returning results but the mic still hears speech).
   final SttStallWatchdog _watchdog = SttStallWatchdog();
 
-  /// Offers "change the recognition language" when the user clearly speaks but
-  /// the recogniser never produces the dhikr (see NoMatchHint).
-  final NoMatchHint _hint = NoMatchHint();
+  /// Which recogniser language to listen in, and when to try another one —
+  /// the user speaks but the recogniser never produces the dhikr, or rejects
+  /// the language outright (see SttLanguageRotator).
+  final SttLanguageRotator _lang = SttLanguageRotator();
+  bool _langReady = false;
   Timer? _watchdogTimer;
+
+  /// A start is under way (language lookup + listen()); the revive check
+  /// must not fire on top of it.
+  bool _startInFlight = false;
+
+  /// Since when the user wants to listen but no session is open and nothing
+  /// is scheduled to open one (0 = not in that state). See _watchdogTick.
+  int _deadSinceMs = 0;
+  int _revives = 0;
+
+  /// The recogniser keeps failing for lack of network — shown in the status
+  /// line until a result arrives.
+  bool _netTrouble = false;
 
   /// Flight recorder for the counting engine. Long-press the status line to
   /// copy it — the only way to see what the phone's recogniser really did.
@@ -140,11 +156,6 @@ class _CounterScreenState extends State<CounterScreen>
     if (kDebugMode) debugPrint('DIAG ${_nowMs()} $tag $detail');
   }
 
-  /// STT locale, looked up ONCE. _speech.locales() used to run before every
-  /// session restart; on Android it is an ordered broadcast to the recogniser
-  /// that can take hundreds of ms, and Android restarts after every utterance
-  /// — so each rep waited on it ("voice response very slow", Play review 3 Sep).
-  String? _sttLocaleId;
 
   /// Mic was on when the app went to the background → turn it back on when
   /// the user returns. iOS kept getting listen() retries from the background
@@ -159,8 +170,12 @@ class _CounterScreenState extends State<CounterScreen>
     onRep: (nowMs) {
       if (!_isListening || !mounted) return;
       _watchdog.noteBurst();
-      _hint.noteBurst();
-      if (_hint.shouldShow()) _offerLanguageChange();
+      _lang.noteBurst();
+      if (_lang.shouldSwitchForNoMatch()) {
+        _switchLanguage('no-match');
+      } else if (_lang.takeHint()) {
+        _offerLanguageChange();
+      }
       final credit = _reconciler.onAudioRep(nowMs);
       _log('burst', 'credit=$credit');
       if (credit > 0) _incrementCount(credit, 'audio');
@@ -245,6 +260,15 @@ class _CounterScreenState extends State<CounterScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    // Leave the technical report for in-app feedback ("doesn't hear me").
+    SttDiagnostics.lastTechnicalReport = _diag.dumpTechnical(header: _diagHeader());
+    // The plugin is a singleton: stop routing its callbacks to this state.
+    if (_speech.statusListener == _onStatus) {
+      _speech.statusListener = null;
+    }
+    if (_speech.errorListener == _onError) {
+      _speech.errorListener = null;
+    }
     _isListening = false;
     _restartTimer?.cancel();
     _watchdogTimer?.cancel();
@@ -336,6 +360,14 @@ class _CounterScreenState extends State<CounterScreen>
       _speechAvailable = false;
       _log('init-error', '$e');
     }
+    // SpeechToText is ONE object for the whole app, and initialize() only
+    // registers its callbacks the first time it succeeds. Every counter
+    // opened after the first one kept sending status and errors to the first,
+    // long-closed screen: this screen never heard that a session ended, never
+    // re-opened the mic and sat on "Starting..." — "sesi algılamıyor" on any
+    // second dhikr of the day. Claim the callbacks explicitly, every time.
+    _speech.statusListener = _onStatus;
+    _speech.errorListener = _onError;
     var hasPermission = true;
     if (!_speechAvailable) {
       try {
@@ -353,11 +385,17 @@ class _CounterScreenState extends State<CounterScreen>
                 'Microphone permission needed · Open Settings',
                 'مطلوب إذن الميكروفون · فتح الإعدادات',
               )
-            : _s(
-                'Ses tanıma desteklenmiyor',
-                'Speech recognition not available',
-                'التعرف على الصوت غير متاح',
-              );
+            : Platform.isAndroid
+                ? _s(
+                    'Ses tanıma bulunamadı · Google uygulamasını yükleyin/güncelleyin',
+                    'Speech recognition not found · install or update the Google app',
+                    'لم يُعثر على التعرف على الصوت · ثبّت تطبيق Google أو حدّثه',
+                  )
+                : _s(
+                    'Ses tanıma desteklenmiyor',
+                    'Speech recognition not available',
+                    'التعرف على الصوت غير متاح',
+                  );
       });
       return;
     }
@@ -411,43 +449,74 @@ class _CounterScreenState extends State<CounterScreen>
     });
   }
 
-  Future<void> _startListening() async {
-    if (!_speechAvailable || !mounted) return;
+  /// Builds the list of recogniser languages to try, once per screen (again
+  /// after the menu changed it). `locales()` is asked once per app run and
+  /// never waited on for long: on Android 13+ phones without on-device
+  /// recognition the plugin never answers it, and the counter used to sit on
+  /// "Starting..." for ever.
+  Future<void> _ensureLanguages() async {
+    if (_langReady) return;
+    var available = SttLocaleCache.available;
+    if (available == null) {
+      try {
+        final locales =
+            await _speech.locales().timeout(const Duration(milliseconds: 2500));
+        available = locales.map((l) => l.localeId).toList();
+      } catch (e) {
+        _log('locales-failed', e is TimeoutException ? 'timeout' : '$e');
+        available = const <String>[];
+      }
+      SttLocaleCache.available = available;
+    }
+    final choice = await SttLanguageChoice.load();
+    final learned =
+        choice == kSttAuto ? await SttLanguageChoice.loadLearned() : null;
+    final candidates = sttLocaleCandidates(
+      appLanguage: LocaleService.instance.language,
+      available: available,
+      systemLocaleId: ui.PlatformDispatcher.instance.locale.toLanguageTag(),
+      choice: choice,
+      learned: learned,
+      // Only iOS lists every language its recogniser has; Android 13+ lists
+      // just the offline ones (see sttLocaleCandidates).
+      availableIsComplete: Platform.isIOS && available.isNotEmpty,
+    );
+    final appLang = LocaleService.instance.language;
+    _lang.configure(candidates,
+        auto: choice == kSttAuto,
+        patientFirst: learned != null ||
+            appLang == 'tr' ||
+            kArabicRecogniserLanguages.contains(appLang));
+    _langReady = true;
+    _log('languages',
+        'choice=$choice learned=$learned listed=${available.length} '
+        'try=${candidates.map((c) => c.isEmpty ? 'default' : c).join(',')}');
+  }
 
+  Future<void> _startListening() async {
+    if (!_speechAvailable || !mounted || _startInFlight) return;
+    _startInFlight = true;
+    try {
+      await _startListeningInner();
+    } finally {
+      _startInFlight = false;
+    }
+  }
+
+  Future<void> _startListeningInner() async {
     // NOTE: the utterance tracker is deliberately NOT reset here. The old
     // session's final result routinely arrives AFTER the new session has
     // started (Android) and must still be recognised as a re-delivery of
     // text we already credited — that is exactly what the tracker does.
     _segmenter.resetBurstState();
 
-    // STT dili (bkz. pickSttLocaleId): uygulama dili Arapça ise Arapça
-    // tanıyıcı — eşleştirici artık Arap harflerini de okuyor; v1.5.6'da Faslı
-    // bir kullanıcı yalnızca "سبحان الله"nın sayıldığını bildirdi. Diğer herkes
-    // Türkçe modelde kalır: zikir kelimelerini fonetik olarak en iyi TR
-    // tanıyıcı yakalıyor (EN tanıyıcı "i like it" gibi saçmalıyor).
-    if (_sttLocaleId == null) {
-      String localeId = '';
-      try {
-        final locales = await _speech.locales();
-        String? systemId;
-        try {
-          systemId = (await _speech.systemLocale())?.localeId;
-        } catch (_) {}
-        localeId = pickSttLocaleId(
-          appLanguage: LocaleService.instance.language,
-          available: locales.map((l) => l.localeId).toList(),
-          systemLocaleId: systemId,
-          choice: await SttLanguageChoice.load(),
-        );
-      } catch (_) {}
-      _sttLocaleId = localeId;
-    }
-    final localeId = _sttLocaleId!;
+    await _ensureLanguages();
+    final localeId = _lang.current;
 
     if (_speech.isListening || !_isListening || !mounted) return;
 
     // Start STT session
-    _log('listen', 'locale=$localeId');
+    _log('listen', 'locale=${localeId.isEmpty ? 'default' : localeId}');
     try {
       await _speech.listen(
         onResult: _onResult,
@@ -457,7 +526,9 @@ class _CounterScreenState extends State<CounterScreen>
           partialResults: true,
           cancelOnError: false,
           listenMode: ListenMode.dictation,
-          localeId: localeId,
+          // '' = the device's default recogniser language. Sending "" would
+          // put an EMPTY language into the Android recogniser intent.
+          localeId: localeId.isEmpty ? null : localeId,
           listenFor: const Duration(minutes: 5),
           // iOS keeps ONE long task alive, and speech_to_text stops it itself
           // after pauseFor of silence — so with 8 s the mic closed and reopened
@@ -465,10 +536,12 @@ class _CounterScreenState extends State<CounterScreen>
           // +1.2 s, notListening at +9.3 s, restart, again at +17.8 s …). Results
           // keep the task alive while the user chants, so a long pauseFor only
           // changes what happens in silence: one renewal a minute instead of
-          // seven. Android ends its own sessions, so it keeps 8 s.
+          // seven. On Android it asks the recogniser to wait 8 s of silence
+          // before ending (most ignore it); the session is renewed after each
+          // final result anyway (see _onResult).
           pauseFor: Duration(seconds: Platform.isIOS ? 55 : 8),
         ),
-      );
+      ).timeout(const Duration(seconds: 5));
     } catch (e) {
       // Android throws if the recogniser is still tearing the old session
       // down — back off and try again instead of dying silently.
@@ -477,12 +550,54 @@ class _CounterScreenState extends State<CounterScreen>
     }
   }
 
+  /// Moves to the next recogniser language and opens a fresh session in it.
+  void _switchLanguage(String reason) {
+    final from = _lang.current;
+    if (!_lang.next()) return;
+    _log('lang-switch',
+        '$reason ${from.isEmpty ? 'default' : from} -> '
+        '${_lang.current.isEmpty ? 'default' : _lang.current}');
+    if (mounted && _isListening) {
+      setState(() => _statusText = _s('Başka tanıma dili deneniyor...',
+          'Trying another recognition language...',
+          'جارٍ تجربة لغة تعرّف أخرى...'));
+    }
+    _speech.cancel();
+    _scheduleRestart('lang-$reason');
+  }
+
   /// Once a second: has the recogniser gone mute while the user keeps
   /// chanting? If so, give it a fresh session (rate-limited by the watchdog).
   void _watchdogTick() {
-    if (!mounted || !_isListening || _restartInFlight) return;
-    if (_restartTimer?.isActive ?? false) return;
+    if (!mounted || !_isListening || _restartInFlight || _startInFlight) {
+      _deadSinceMs = 0;
+      return;
+    }
+    if (_restartTimer?.isActive ?? false) {
+      _deadSinceMs = 0;
+      return;
+    }
     final now = _nowMs();
+    // Revive: the user wants to listen, no session is open and nothing is
+    // going to open one — a start the platform never confirmed, a status
+    // that went missing. Whatever the cause, the counter must not stay deaf.
+    if (!_speech.isListening) {
+      if (_deadSinceMs == 0) {
+        _deadSinceMs = now;
+      } else if (now - _deadSinceMs >= 3000) {
+        _deadSinceMs = 0;
+        _revives++;
+        _log('revive', '#$_revives');
+        // Twice in a row in the same language: the recogniser will not even
+        // start in it — try the next one.
+        if (_revives % 2 == 0 && _lang.next()) {
+          _log('lang-switch', 'revive -> ${_lang.current}');
+        }
+        _scheduleRestart('revive');
+      }
+      return;
+    }
+    _deadSinceMs = 0;
     if (!_watchdog.shouldRenew(now)) return;
     _log('watchdog',
         'renew session (bursts heard, no result) #${_watchdog.renewals}');
@@ -500,7 +615,10 @@ class _CounterScreenState extends State<CounterScreen>
       // resetting the occurrence counter at this point was what made every
       // spoken dhikr count twice. Result bookkeeping is text-based now.
       setState(() {
-        _statusText = _s('Dinleniyor...', 'Listening...', 'يستمع...');
+        _statusText = _netTrouble
+            ? _s('İnternet bağlantısını kontrol edin',
+                'Check your internet connection', 'تحقّق من اتصالك بالإنترنت')
+            : _s('Dinleniyor...', 'Listening...', 'يستمع...');
         _micLevel = 0.5;
       });
     } else if (status == SpeechToText.notListeningStatus ||
@@ -522,9 +640,29 @@ class _CounterScreenState extends State<CounterScreen>
     if (!_isListening) return;
     // "busy" means the previous session is still shutting down — a longer
     // back-off (and a cancel) is the only thing that clears it.
-    if (error.errorMsg.contains('busy')) {
+    final msg = error.errorMsg;
+    if (msg.contains('busy')) {
       _speech.cancel();
       _scheduleRestart('error-busy', minDelayMs: 800);
+    } else if (msg.contains('language')) {
+      // error_language_not_supported / error_language_unavailable: this
+      // recogniser cannot listen in this language at all (not offered, or its
+      // pack is not installed). Repeating it forever was a silent dead end.
+      if (_lang.next()) {
+        _log('lang-switch', 'rejected -> ${_lang.current}');
+      }
+      _scheduleRestart('error-$msg', minDelayMs: 300);
+    } else if (msg.contains('network') || msg.contains('server')) {
+      // The online recogniser cannot be reached. Say so, keep retrying
+      // (the restart policy slows the loop down).
+      if (!_netTrouble && mounted) {
+        setState(() {
+          _netTrouble = true;
+          _statusText = _s('İnternet bağlantısını kontrol edin',
+              'Check your internet connection', 'تحقّق من اتصالك بالإنترنت');
+        });
+      }
+      _scheduleRestart('error-$msg');
     } else {
       // no-match / speech-timeout are normal between reps.
       _scheduleRestart('error-${error.errorMsg}');
@@ -533,21 +671,48 @@ class _CounterScreenState extends State<CounterScreen>
 
   void _onResult(SpeechRecognitionResult result) {
     if (!mounted || !_isListening) return;
-    final text = result.recognizedWords;
+    var text = result.recognizedWords;
     if (text.isEmpty) return;
     // Any text means the recogniser is alive and hearing speech: whatever
     // restarted before was healthy, not a failure loop.
     _restartPolicy.noteProgress();
+    _revives = 0;
+    if (_netTrouble) {
+      _netTrouble = false;
+      setState(() =>
+          _statusText = _s('Dinleniyor...', 'Listening...', 'يستمع...'));
+    }
 
+    var count = countDhikrOccurrences(text, _dhikr.keywords);
+    // Android returns up to 10 guesses with its final result. When the best
+    // one misses the dhikr ("so behind" for "sübhan"), a lower-ranked guess
+    // often has it. Finals only, and only on Android: iOS sends one growing
+    // transcript, and switching between its guesses would break the
+    // cumulative bookkeeping (SttUtteranceTracker).
+    if (count == 0 && result.finalResult && !Platform.isIOS) {
+      for (final alt in result.alternates.skip(1)) {
+        final n = countDhikrOccurrences(alt.recognizedWords, _dhikr.keywords);
+        if (n > 0) {
+          text = alt.recognizedWords;
+          count = n;
+          _log('alternate', 'n=$n');
+          break;
+        }
+      }
+    }
     final normalized = normalizeDhikrText(text);
-    final count = countDhikrOccurrences(text, _dhikr.keywords);
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     _watchdog.noteResult(nowMs, matched: count > 0);
 
     // Rolling gate: an STT match keeps Engine B unlocked for a few seconds.
     if (count > 0) {
       _reconciler.noteSttMatch(nowMs);
-      _hint.noteMatch();
+      _lang.noteMatch();
+      if (_lang.takeLearn()) {
+        // This language hears this user: start in it next time too.
+        _log('lang-learned', _lang.current.isEmpty ? 'default' : _lang.current);
+        SttLanguageChoice.saveLearned(_lang.current);
+      }
     }
 
     // How much of this text is genuinely new speech? Handles Android's
@@ -570,6 +735,18 @@ class _CounterScreenState extends State<CounterScreen>
         '${result.finalResult ? "FINAL" : "part"} n=$count delta=$delta '
         'credit=$credit len=${normalized.length} "$tail"');
     if (credit > 0) _incrementCount(credit, 'stt');
+
+    // Android's SpeechRecognizer is FINISHED once it has delivered its final
+    // result, but the plugin keeps saying "listening" until its own pause
+    // timer (pauseFor = 8 s after the end of speech) runs out — and only
+    // then does the counter re-open the mic. Every rep said in those seconds
+    // was lost: measured as ~27 % under-count at slow and normal pace, and
+    // "it doesn't hear me" when the user waits between reps. Renew now.
+    if (result.finalResult && !Platform.isIOS && _isListening) {
+      _utterances.markFinalConsumed();
+      _speech.cancel();
+      _scheduleRestart('final');
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -632,7 +809,7 @@ class _CounterScreenState extends State<CounterScreen>
   Future<void> _changeRecognitionLanguage() async {
     await showSttLanguageDialog(context);
     if (!mounted) return;
-    _sttLocaleId = null; // re-picked from the new choice on the next listen()
+    _langReady = false; // re-picked from the new choice on the next listen()
     if (_isListening) {
       _speech.cancel();
       _scheduleRestart('language-change');
@@ -640,14 +817,20 @@ class _CounterScreenState extends State<CounterScreen>
   }
 
   /// Copies the diagnostics timeline to the clipboard (status-line long-press).
+  String _diagHeader() =>
+      'sesli_tesbih diagnostics\n'
+      'platform=${Platform.operatingSystem} ${Platform.operatingSystemVersion}\n'
+      'device-locale=${ui.PlatformDispatcher.instance.locale.toLanguageTag()} '
+      'app-lang=${LocaleService.instance.language}\n'
+      'dhikr=${_dhikrLoaded ? _dhikr.id : -1} count=$_count target=$_targetCount\n'
+      'speechAvailable=$_speechAvailable micDenied=$_micDenied listening=$_isListening '
+      'locale=${_langReady ? (_lang.current.isEmpty ? 'default' : _lang.current) : '-'} '
+      'auto=${_lang.auto} chain=${_restartPolicy.chainLength}\n'
+      'tracker=${_utterances.cumulativeTranscript ? "cumulative" : "per-utterance"}';
+
   Future<void> _copyDiagnostics() async {
-    final header = 'sesli_tesbih diagnostics\n'
-        'platform=${Platform.operatingSystem} ${Platform.operatingSystemVersion}\n'
-        'dhikr=${_dhikrLoaded ? _dhikr.id : -1} count=$_count target=$_targetCount\n'
-        'speechAvailable=$_speechAvailable listening=$_isListening '
-        'locale=$_sttLocaleId chain=${_restartPolicy.chainLength}\n'
-        'tracker=${_utterances.cumulativeTranscript ? "cumulative" : "per-utterance"}';
-    await Clipboard.setData(ClipboardData(text: _diag.dump(header: header)));
+    await Clipboard.setData(
+        ClipboardData(text: _diag.dump(header: _diagHeader())));
     HapticFeedback.mediumImpact();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -870,7 +1053,7 @@ class _CounterScreenState extends State<CounterScreen>
                       child: Text(
                         _statusText,
                         textAlign: TextAlign.center,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: _sc(13),

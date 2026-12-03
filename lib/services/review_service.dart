@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'locale_service.dart';
+import 'stt_diagnostics.dart';
 
 /// Store rating + direct feedback to the developer.
 ///
@@ -124,9 +125,17 @@ class ReviewService {
         final info = await PackageInfo.fromPlatform();
         version = '${info.version} (${info.buildNumber})';
       } catch (_) {}
+      // The counter's last technical report (events, error codes, recogniser
+      // language — no recognised text), so "doesn't hear me" arrives with
+      // its cause instead of needing a second round-trip with the user.
+      var report = SttDiagnostics.lastTechnicalReport;
+      if (report.length > 4000) report = report.substring(report.length - 4000);
+      final text = report.isEmpty
+          ? message.trim()
+          : '${message.trim()}\n\n--- teknik / technical ---\n$report';
       final body = jsonEncode({
         'app': 'tespih',
-        'message': message.trim(),
+        'message': text,
         'email': email.trim(),
         'platform': Platform.isIOS ? 'ios' : 'android',
         'version': version,

@@ -161,6 +161,18 @@ class SttUtteranceTracker {
     _endedMs = nowMs;
   }
 
+  /// Per-utterance mode (Android): the final result just handled closed its
+  /// session for good — the counter cancelled it and opens a new one right
+  /// away. The next text is new speech even when it reads exactly the same
+  /// ("sübhanallah" again 1.5 s later): without this, the re-delivery guard
+  /// swallowed every quick identical rep. Late finals cannot follow a
+  /// cancelled session, which is what the guard was protecting against.
+  void markFinalConsumed() {
+    if (cumulativeTranscript) return;
+    _lastNorm = '';
+    _closed = true;
+  }
+
   /// Cumulative mode: does [t] belong to the transcript we already hold?
   bool _continuesTranscript(String t, int nowMs, bool isFinal) {
     if (_lastNorm.isEmpty) return false;

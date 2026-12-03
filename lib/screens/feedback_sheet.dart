@@ -163,6 +163,17 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
                       style: const TextStyle(
                           fontSize: 16, fontWeight: FontWeight.w600)),
             ),
+            const SizedBox(height: 8),
+            Text(
+              _t(
+                'Sorunu bulabilmemiz için sayacın teknik kaydı da eklenir (söylediğin sözler hariç).',
+                'The counter\'s technical log is attached so we can find the problem (not what you said).',
+                'يُرفق السجل التقني للعدّاد لنجد المشكلة (دون ما قلته).',
+              ),
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                  fontSize: 11, color: AppColors.textSecondary, height: 1.3),
+            ),
           ],
         ),
       ),
