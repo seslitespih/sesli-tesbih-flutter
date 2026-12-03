@@ -479,8 +479,9 @@ class _CounterScreenState extends State<CounterScreen>
       SttLocaleCache.available = available;
     }
     final choice = await SttLanguageChoice.load();
-    final learned =
-        choice == kSttAuto ? await SttLanguageChoice.loadLearned() : null;
+    final learned = choice == kSttAuto
+        ? await SttLanguageChoice.loadLearned(_dhikr.id)
+        : null;
     final candidates = sttLocaleCandidates(
       appLanguage: LocaleService.instance.language,
       available: available,
@@ -718,11 +719,6 @@ class _CounterScreenState extends State<CounterScreen>
     if (count > 0) {
       _reconciler.noteSttMatch(nowMs);
       _lang.noteMatch();
-      if (_lang.takeLearn()) {
-        // This language hears this user: start in it next time too.
-        _log('lang-learned', _lang.current.isEmpty ? 'default' : _lang.current);
-        SttLanguageChoice.saveLearned(_lang.current);
-      }
     }
 
     // How much of this text is genuinely new speech? Handles Android's
@@ -744,7 +740,15 @@ class _CounterScreenState extends State<CounterScreen>
     _log('result',
         '${result.finalResult ? "FINAL" : "part"} n=$count delta=$delta '
         'credit=$credit len=${normalized.length} "$tail"');
-    if (credit > 0) _incrementCount(credit, 'stt');
+    if (credit > 0) {
+      _incrementCount(credit, 'stt');
+      _lang.noteCredited(credit);
+      if (_lang.takeLearn()) {
+        // This language counts this user's dhikr: start in it next time.
+        _log('lang-learned', _lang.current.isEmpty ? 'default' : _lang.current);
+        SttLanguageChoice.saveLearned(_dhikr.id, _lang.current);
+      }
+    }
 
     // Android's SpeechRecognizer is FINISHED once it has delivered its final
     // result, but the plugin keeps saying "listening" until its own pause
