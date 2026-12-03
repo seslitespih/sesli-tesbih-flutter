@@ -108,16 +108,23 @@ List<String> sttLocaleCandidates({
   final arabicFirst = kArabicRecogniserLanguages.contains(appLanguage);
   final system = systemLocaleId == null ? '' : _languageOf(systemLocaleId);
 
+  var deviceDefaultFirst = false;
   if (choice != kSttAuto && kSttChoices.contains(choice)) {
     addLanguage(choice);
-  } else if (learned != null && learned.isNotEmpty) {
-    addId(learned);
+  } else if (learned != null) {
+    if (learned.isEmpty) {
+      // the device default recogniser is what counted last time
+      out.add('');
+      deviceDefaultFirst = true;
+    } else {
+      addId(learned);
+    }
   }
   addLanguage(arabicFirst ? 'ar' : 'tr');
   addLanguage(arabicFirst ? 'tr' : 'ar');
   addLanguage(appLanguage);
   addLanguage(system);
-  out.add(''); // device default recogniser
+  if (!deviceDefaultFirst) out.add(''); // device default recogniser
   return out;
 }
 

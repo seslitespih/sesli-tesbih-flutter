@@ -10,48 +10,60 @@
 /// somebody, and that somebody sees a counter that never moves.
 ///
 /// The microphone level callbacks hear speech-like bursts whatever the
-/// recogniser makes of them. In automatic mode, when [minBursts] bursts go by
-/// on one language without a single match, the next candidate is tried; the
-/// first one that produces the dhikr is kept (and the screen remembers it
-/// for next time). A language the recogniser REJECTS (not supported / not
-/// installed) is skipped at once, in every mode — that is never the user's
-/// intent.
+/// recogniser makes of them. In automatic mode, when the user has clearly
+/// been speaking on one language ([minBursts] bursts over at least
+/// [minMsOnLanguage]) without a single match, the next candidate is tried;
+/// the first one that counts is kept, and once it has counted
+/// [learnAfterReps] reps the screen remembers it for this dhikr. A language
+/// the recogniser REJECTS (not supported / not installed) is skipped at once,
+/// in every mode — that is never the user's intent.
 ///
 /// When the user picked a language in the menu, it is not second-guessed:
 /// after [minBursts] unmatched bursts they are only offered the menu again.
 ///
-/// Two brakes keep it from leaving a language that is right for the user:
-///  • the FIRST language gets [patientBursts] when it is the natural one for
-///    the app language (Turkish for Turkish users, Arabic for Arabic and Urdu)
-///    or the one that worked last time — a television or a chat before the
-///    dhikr starts must not push a Turkish user onto another recogniser;
-///  • a language is remembered for next time only after [learnAfterMatches]
-///    matches, never on a single lucky hit.
+/// Brakes, measured on the real iOS recogniser (v1.6.0 CI experiment):
+///  • TIME as well as bursts — a long dhikr makes 2-3 bursts per rep, and the
+///    recogniser's first guesses are often wrong before it settles ("فراوله"
+///    before "أستغفر الله"); bursts alone switched after two reps;
+///  • the FIRST language gets [patientBursts] / [patientMs] when it is the
+///    natural one for the app language or the one that worked before — a
+///    television before the dhikr starts must not move a Turkish user;
+///  • remembering needs [learnAfterReps] COUNTED reps — a weak language that
+///    caught two reps by luck must not become the default.
 class SttLanguageRotator {
   SttLanguageRotator({
     this.minBursts = 6,
+    this.minMsOnLanguage = 12000,
     this.patientBursts = 10,
-    this.learnAfterMatches = 3,
-  });
+    this.patientMs = 20000,
+    this.learnAfterReps = 4,
+    int Function()? clock,
+  }) : _clock = clock ?? (() => DateTime.now().millisecondsSinceEpoch);
 
-  /// Unmatched speech bursts before the language is considered wrong.
+  /// Unmatched speech bursts before the language is considered wrong…
   final int minBursts;
 
-  /// Same, for a first language that is expected to be right.
+  /// …and the least time it is given.
+  final int minMsOnLanguage;
+
+  /// Same two, for a first language that is expected to be right.
   final int patientBursts;
+  final int patientMs;
 
-  /// Matches in one language before it is worth remembering.
-  final int learnAfterMatches;
+  /// Reps counted in one language before it is worth remembering.
+  final int learnAfterReps;
 
-  bool _patientFirst = false;
-  int _matchesHere = 0;
-  bool _learnTaken = false;
+  final int Function() _clock;
 
   List<String> _candidates = const [''];
   bool _auto = true;
+  bool _patientFirst = false;
   int _index = 0;
+  int _startMs = 0;
   int _bursts = 0;
   bool _matchedHere = false;
+  int _creditedHere = 0;
+  bool _learnTaken = false;
   bool _everMatched = false;
   int _switchesWithoutMatch = 0;
   bool _hintGiven = false;
@@ -63,13 +75,18 @@ class SttLanguageRotator {
     _auto = auto;
     _patientFirst = patientFirst;
     _index = 0;
-    _matchesHere = 0;
-    _learnTaken = false;
-    _bursts = 0;
-    _matchedHere = false;
     _everMatched = false;
     _switchesWithoutMatch = 0;
     _hintGiven = false;
+    _resetLanguage();
+  }
+
+  void _resetLanguage() {
+    _startMs = _clock();
+    _bursts = 0;
+    _matchedHere = false;
+    _creditedHere = 0;
+    _learnTaken = false;
   }
 
   List<String> get candidates => List.unmodifiable(_candidates);
@@ -86,25 +103,30 @@ class SttLanguageRotator {
 
   /// The recogniser produced the dhikr.
   void noteMatch() {
-    _matchesHere++;
     _matchedHere = true;
     _everMatched = true;
     _bursts = 0;
     _switchesWithoutMatch = 0;
   }
 
+  /// [reps] were counted from this language's results.
+  void noteCredited(int reps) {
+    if (reps > 0) _creditedHere += reps;
+  }
+
   /// Automatic mode: the user keeps speaking and this language has never
   /// produced the dhikr — time to try the next one.
-  bool shouldSwitchForNoMatch() =>
-      _auto &&
-      !_matchedHere &&
-      _candidates.length > 1 &&
-      _bursts >= (_index == 0 && _patientFirst ? patientBursts : minBursts);
+  bool shouldSwitchForNoMatch() {
+    if (!_auto || _matchedHere || _candidates.length <= 1) return false;
+    final patient = _index == 0 && _patientFirst;
+    return _bursts >= (patient ? patientBursts : minBursts) &&
+        _clock() - _startMs >= (patient ? patientMs : minMsOnLanguage);
+  }
 
-  /// True exactly once per language, when it has matched often enough to be
+  /// True exactly once per language, when it has counted enough reps to be
   /// remembered as the one that hears this user (automatic mode only).
   bool takeLearn() {
-    if (!_auto || _learnTaken || _matchesHere < learnAfterMatches) return false;
+    if (!_auto || _learnTaken || _creditedHere < learnAfterReps) return false;
     _learnTaken = true;
     return true;
   }
@@ -113,11 +135,8 @@ class SttLanguageRotator {
   bool next() {
     if (_candidates.length <= 1) return false;
     _index = (_index + 1) % _candidates.length;
-    _bursts = 0;
-    _matchedHere = false;
-    _matchesHere = 0;
-    _learnTaken = false;
     _switchesWithoutMatch++;
+    _resetLanguage();
     return true;
   }
 

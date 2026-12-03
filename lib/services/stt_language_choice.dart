@@ -4,12 +4,18 @@ import 'stt_locale.dart';
 /// The user's "recognition language" setting (menu ⋮ → Recognition language).
 /// [kSttAuto] unless they changed it; read when a counter opens.
 ///
-/// In automatic mode the counter also remembers the recogniser locale that
-/// last produced a dhikr for this user ([loadLearned]), so the next counter
-/// starts in the language that is known to work for them.
+/// In automatic mode the counter also remembers, PER DHIKR, the recogniser
+/// locale that counted it for this user ([loadLearned]). Per dhikr because
+/// one recogniser can hear a person's "Sübhanallah" perfectly and their
+/// "Estağfirullah" not at all (measured); a language that worked for two
+/// dhikr is the first guess for the ones not tried yet.
 class SttLanguageChoice {
   static const _key = 'stt_language_choice';
-  static const _learnedKey = 'stt_learned_locale';
+  static const _learnedPrefix = 'stt_learned_locale_';
+
+  /// Stored for "the device default recogniser" ('' can't be told apart
+  /// from "nothing learned").
+  static const _deviceDefault = 'default';
 
   static Future<String> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -23,18 +29,41 @@ class SttLanguageChoice {
     await prefs.setString(_key, choice);
   }
 
-  static Future<String?> loadLearned() async {
+  /// The locale that counted [dhikrId] before ('' = device default), else
+  /// one that counted at least two other dhikr, else null.
+  static Future<String?> loadLearned(int dhikrId) async {
     final prefs = await SharedPreferences.getInstance();
-    final v = prefs.getString(_learnedKey);
-    return v == null || v.isEmpty ? null : v;
+    String? decode(String? v) =>
+        v == null || v.isEmpty ? null : (v == _deviceDefault ? '' : v);
+    final own = decode(prefs.getString('$_learnedPrefix$dhikrId'));
+    if (own != null) return own;
+    final votes = <String, int>{};
+    for (final k in prefs.getKeys()) {
+      if (!k.startsWith(_learnedPrefix)) continue;
+      final v = decode(prefs.getString(k));
+      if (v != null) votes[v] = (votes[v] ?? 0) + 1;
+    }
+    String? best;
+    var most = 0;
+    votes.forEach((id, n) {
+      if (n > most) {
+        best = id;
+        most = n;
+      }
+    });
+    return most >= 2 ? best : null;
   }
 
-  static Future<void> saveLearned(String localeId) async {
+  static Future<void> saveLearned(int dhikrId, String localeId) async {
     final prefs = await SharedPreferences.getInstance();
-    if (localeId.isEmpty) {
-      await prefs.remove(_learnedKey);
-    } else {
-      await prefs.setString(_learnedKey, localeId);
+    await prefs.setString('$_learnedPrefix$dhikrId',
+        localeId.isEmpty ? _deviceDefault : localeId);
+  }
+
+  static Future<void> clearLearned() async {
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in prefs.getKeys().toList()) {
+      if (k.startsWith(_learnedPrefix)) await prefs.remove(k);
     }
   }
 }

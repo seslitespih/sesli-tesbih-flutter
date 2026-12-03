@@ -2,8 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sesli_tesbih/services/stt_language_rotator.dart';
 
 void main() {
-  SttLanguageRotator auto3() => SttLanguageRotator(minBursts: 6)
-    ..configure(['tr-TR', 'ar-SA', ''], auto: true);
+  var now = 0;
+  int clock() => now;
+
+  SttLanguageRotator make({bool auto = true, bool patientFirst = false,
+          List<String> c = const ['tr-TR', 'ar-SA', '']}) =>
+      SttLanguageRotator(
+          minBursts: 6,
+          minMsOnLanguage: 12000,
+          patientBursts: 10,
+          patientMs: 20000,
+          learnAfterReps: 4,
+          clock: clock)
+        ..configure(c, auto: auto, patientFirst: patientFirst);
 
   void bursts(SttLanguageRotator r, int n) {
     for (var i = 0; i < n; i++) {
@@ -11,32 +22,61 @@ void main() {
     }
   }
 
+  setUp(() => now = 1000000);
+
   test('starts in the first candidate', () {
-    expect(auto3().current, 'tr-TR');
+    expect(make().current, 'tr-TR');
   });
 
-  test('speech without a single match moves to the next language', () {
-    final r = auto3();
-    bursts(r, 5);
-    expect(r.shouldSwitchForNoMatch(), isFalse);
-    r.noteBurst();
+  test('switches only after enough speech AND enough time', () {
+    final r = make();
+    bursts(r, 6);
+    now += 7000;
+    expect(r.shouldSwitchForNoMatch(), isFalse,
+        reason: 'a long dhikr makes 6 bursts in two reps; the recogniser '
+            'needs time to settle');
+    now += 5000;
     expect(r.shouldSwitchForNoMatch(), isTrue);
     expect(r.next(), isTrue);
     expect(r.current, 'ar-SA');
-    // fresh count in the new language
+    expect(r.shouldSwitchForNoMatch(), isFalse, reason: 'fresh start');
+  });
+
+  test('time alone (silence) never switches', () {
+    final r = make();
+    now += 600000;
+    bursts(r, 5);
     expect(r.shouldSwitchForNoMatch(), isFalse);
   });
 
-  test('a language that counted once is kept, however long the silence', () {
-    final r = auto3();
+  test('a language that counted once is kept, however long it goes on', () {
+    final r = make();
     r.noteMatch();
     bursts(r, 50);
+    now += 60000;
     expect(r.shouldSwitchForNoMatch(), isFalse);
     expect(r.current, 'tr-TR');
   });
 
+  test('a natural first language gets more patience', () {
+    final r = make(patientFirst: true);
+    bursts(r, 9);
+    now += 30000;
+    expect(r.shouldSwitchForNoMatch(), isFalse);
+    r.noteBurst();
+    now -= 15000; // 10 bursts but only 15 s
+    expect(r.shouldSwitchForNoMatch(), isFalse);
+    now += 5000;
+    expect(r.shouldSwitchForNoMatch(), isTrue);
+    r.next();
+    bursts(r, 6);
+    now += 12000;
+    expect(r.shouldSwitchForNoMatch(), isTrue,
+        reason: 'the fallbacks get the normal threshold');
+  });
+
   test('wraps round after the last candidate', () {
-    final r = auto3();
+    final r = make();
     r
       ..next()
       ..next();
@@ -46,9 +86,9 @@ void main() {
   });
 
   test('a manual choice is never switched for lack of matches', () {
-    final r = SttLanguageRotator(minBursts: 6)
-      ..configure(['ar-SA', 'tr-TR', ''], auto: false);
+    final r = make(auto: false, c: ['ar-SA', 'tr-TR', '']);
     bursts(r, 30);
+    now += 60000;
     expect(r.shouldSwitchForNoMatch(), isFalse);
     // …but a language the recogniser rejects is still skipped
     expect(r.next(), isTrue);
@@ -56,8 +96,7 @@ void main() {
   });
 
   test('manual choice: the menu is offered once after unmatched speech', () {
-    final r = SttLanguageRotator(minBursts: 6)
-      ..configure(['ar-SA', ''], auto: false);
+    final r = make(auto: false, c: ['ar-SA', '']);
     bursts(r, 5);
     expect(r.takeHint(), isFalse);
     r.noteBurst();
@@ -67,67 +106,59 @@ void main() {
   });
 
   test('auto: the menu is offered only after every language failed', () {
-    final r = auto3();
+    final r = make();
     for (var i = 0; i < 2; i++) {
-      bursts(r, 6);
       expect(r.takeHint(), isFalse);
       r.next();
     }
-    bursts(r, 6);
     expect(r.takeHint(), isFalse);
     r.next(); // back to the first: a full round without a match
     expect(r.takeHint(), isTrue);
   });
 
   test('no hint once anything matched', () {
-    final r = auto3();
+    final r = make();
     r.noteMatch();
     r
       ..next()
       ..next()
       ..next();
-    bursts(r, 20);
     expect(r.takeHint(), isFalse);
   });
 
   test('a single candidate cannot rotate', () {
-    final r = SttLanguageRotator()..configure([''], auto: true);
+    final r = make(c: ['']);
     bursts(r, 20);
+    now += 60000;
     expect(r.shouldSwitchForNoMatch(), isFalse);
     expect(r.next(), isFalse);
   });
 
-  test('a natural first language gets more patience than a guess', () {
-    final r = SttLanguageRotator(minBursts: 6, patientBursts: 10)
-      ..configure(['tr-TR', 'ar-SA', ''], auto: true, patientFirst: true);
-    bursts(r, 9);
-    expect(r.shouldSwitchForNoMatch(), isFalse,
-        reason: 'TV / chatter before the dhikr must not move a Turkish user');
-    r.noteBurst();
-    expect(r.shouldSwitchForNoMatch(), isTrue);
-    r.next();
-    bursts(r, 6);
-    expect(r.shouldSwitchForNoMatch(), isTrue,
-        reason: 'the fallbacks get the normal threshold');
-  });
-
-  test('a language is remembered only after a few matches', () {
-    final r = auto3();
+  test('a language is remembered only after enough COUNTED reps', () {
+    final r = make();
     r.noteMatch();
-    expect(r.takeLearn(), isFalse);
+    r.noteCredited(1);
     r.noteMatch();
-    expect(r.takeLearn(), isFalse);
-    r.noteMatch();
+    r.noteCredited(2);
+    expect(r.takeLearn(), isFalse,
+        reason: 'matched results are not reps; 3 reps are not enough');
+    r.noteCredited(1);
     expect(r.takeLearn(), isTrue);
-    r.noteMatch();
+    r.noteCredited(5);
     expect(r.takeLearn(), isFalse, reason: 'once per language');
   });
 
+  test('switching language starts the rep count over', () {
+    final r = make();
+    r.noteCredited(3);
+    r.next();
+    r.noteCredited(1);
+    expect(r.takeLearn(), isFalse);
+  });
+
   test('a manual choice is never "learned"', () {
-    final r = SttLanguageRotator()..configure(['ar-SA', ''], auto: false);
-    for (var i = 0; i < 5; i++) {
-      r.noteMatch();
-    }
+    final r = make(auto: false, c: ['ar-SA', '']);
+    r.noteCredited(10);
     expect(r.takeLearn(), isFalse);
   });
 }
