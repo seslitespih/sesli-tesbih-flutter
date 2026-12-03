@@ -59,13 +59,14 @@ applang() { case "$1" in tr) echo tr;; arSA|arMA) echo ar;; ur) echo ur;; en) ec
 
 VOICES="${VOICES:-tr arSA arMA ur en fr id}"
 PHRASES="${PHRASES:-subhanallah alhamdulillah allahuakbar astaghfirullah lailaha}"
-echo "voice,applang,phrase,counted,expected,switches,locale" > "$OUT/results.csv"
+PASSES="${PASSES:-2}"
+echo "pass,voice,applang,phrase,counted,expected,switches,locale" > "$OUT/results.csv"
 
-run_one() {  # voice phrase reset
-  local v=$1 p=$2 reset=$3 id al
+run_one() {  # voice phrase reset pass
+  local v=$1 p=$2 reset=$3 pass=$4 id al
   case "$p" in subhanallah) id=1;; alhamdulillah) id=2;; allahuakbar) id=3;; astaghfirullah) id=5;; lailaha) id=4;; esac
   al=$(applang "$v")
-  local f="$OUT/raw_${v}_${p}.txt"
+  local f="$OUT/raw_${v}_${p}_p${pass}.txt"
   xcrun simctl terminate "$UDID" "$BUNDLE" >/dev/null 2>&1
   local CONT; CONT=$(xcrun simctl get_app_container "$UDID" "$BUNDLE" data 2>&1)
   mkdir -p "$CONT/tmp"
@@ -81,13 +82,15 @@ run_one() {  # voice phrase reset
   final=$(grep -E "DIAG [0-9]+ count " "$f" | tail -1 | sed -E 's/.*→ ([0-9]+).*/\1/'); final=${final:-0}
   sw=$(grep -cE "DIAG [0-9]+ lang-switch" "$f")
   loc=$(grep -E "DIAG [0-9]+ listen " "$f" | tail -1 | sed -E 's/.*locale=//')
-  printf "%-5s app=%-2s %-15s counted=%-3s expect=16 switches=%-2s locale=%s\n" "$v" "$al" "$p" "$final" "$sw" "$loc"
-  printf "%s,%s,%s,%s,16,%s,%s\n" "$v" "$al" "$p" "$final" "$sw" "$loc" >> "$OUT/results.csv"
+  printf "p%s %-5s app=%-2s %-15s counted=%-3s expect=16 switches=%-2s locale=%s\n" "$pass" "$v" "$al" "$p" "$final" "$sw" "$loc"
+  printf "%s,%s,%s,%s,%s,16,%s,%s\n" "$pass" "$v" "$al" "$p" "$final" "$sw" "$loc" >> "$OUT/results.csv"
 }
 
 for v in $VOICES; do
   reset=1
-  for p in $PHRASES; do run_one "$v" "$p" "$reset"; reset=0; done
+  for pass in $(seq 1 "$PASSES"); do
+    for p in $PHRASES; do run_one "$v" "$p" "$reset" "$pass"; reset=0; done
+  done
 done
 
 log "=================== 4. summary ==================="
@@ -96,7 +99,7 @@ import csv, collections
 rows = list(csv.DictReader(open('ci_out/results.csv')))
 t = collections.defaultdict(dict)
 for r in rows:
-    t[r['voice']][r['phrase']] = (int(r['counted']), r['switches'], r['locale'])
+    t['p%s %s' % (r['pass'], r['voice'])][r['phrase']] = (int(r['counted']), r['switches'], r['locale'])
 phr = ['subhanallah', 'alhamdulillah', 'allahuakbar', 'astaghfirullah', 'lailaha']
 for v, d in t.items():
     print('%-5s ' % v + ' '.join('%-22s' % ('%s:%s(sw%s,%s)' % (p[:5], *d[p])) if p in d else '-' for p in phr)
