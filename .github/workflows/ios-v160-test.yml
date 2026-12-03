@@ -1,0 +1,78 @@
+# ═══════════════════════════════════════════════════════════════════════
+#  v1.6.0 automatic recognition language on the REAL iOS recogniser
+#  (NOT a release workflow — push to ios-v160-test only, never main)
+# ═══════════════════════════════════════════════════════════════════════
+name: iOS v1.6.0 language test
+
+on:
+  push:
+    branches: [ios-v160-test]
+    paths-ignore:
+      - 'ci_results/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BUNDLE_ID: com.sesliTesbih.app
+  APP_ORG:   com.sesliTesbih
+  APP_PROJ:  sesli_tesbih
+
+jobs:
+  sim-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        group: ["tr arSA", "arMA ur", "en fr", "id"]
+    name: Auto language (${{ matrix.group }})
+    runs-on: macos-15
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode 26
+        run: |
+          XCODE=$(ls /Applications | grep "^Xcode_26" | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "/Applications/$XCODE/Contents/Developer"; fi
+          xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - name: Create iOS project
+        run: flutter create --platforms ios --org "$APP_ORG" --project-name "$APP_PROJ" .
+
+      - name: Patch Info.plist and bundle id
+        run: |
+          P=ios/Runner/Info.plist
+          plb() { /usr/libexec/PlistBuddy -c "$1" "$P" 2>/dev/null || true; }
+          plb "Add :NSMicrophoneUsageDescription string 'Microphone is required for voice dhikr counting.'"
+          plb "Add :NSSpeechRecognitionUsageDescription string 'Speech recognition is used to count dhikr words.'"
+          plb "Add :NSLocationWhenInUseUsageDescription string 'Location is used for Qibla.'"
+          plb "Add :NSLocationAlwaysAndWhenInUseUsageDescription string 'Location is used for Qibla.'"
+          sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = .*/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID;/g" \
+            ios/Runner.xcodeproj/project.pbxproj
+
+      - name: Build simulator app
+        run: |
+          mkdir -p ci_app
+          flutter build ios --simulator --debug
+          cp -R build/ios/iphonesimulator/Runner.app ci_app/test.app
+
+      - name: Run test
+        run: bash ci/ios_v160_test.sh
+        env:
+          VOICES: ${{ matrix.group }}
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v160-results-${{ strategy.job-index }}
+          path: ci_out/
+          if-no-files-found: ignore

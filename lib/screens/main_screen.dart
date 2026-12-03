@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/test_hooks.dart';
 import '../main.dart';
 import '../models/dhikr.dart';
 import '../data/dhikr_data.dart';
@@ -22,6 +23,13 @@ class _MainScreenState extends State<MainScreen> {
   void initState() {
     super.initState();
     _loadDhikr();
+    // TEST BRANCH ONLY: AUTO_DHIKR=<id> opens that counter at once.
+    final autoDhikr = int.tryParse(testConfig()['AUTO_DHIKR'] ?? '') ?? 0;
+    if (autoDhikr > 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.pushNamed(context, '/counter', arguments: autoDhikr);
+      });
+    }
   }
 
   @override

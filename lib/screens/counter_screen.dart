@@ -25,6 +25,7 @@ import '../services/stt_language_choice.dart';
 import '../services/stt_language_rotator.dart';
 import '../services/stt_locale.dart';
 import '../services/stt_diagnostics.dart';
+import '../services/test_hooks.dart';
 import '../services/stt_restart_policy.dart';
 import '../services/stt_stall_watchdog.dart';
 import '../services/stt_utterance_tracker.dart';
@@ -331,7 +332,16 @@ class _CounterScreenState extends State<CounterScreen>
     // Kaldığı yerden devam: sayı her artışta kaydediliyordu ama açılışta 0'dan
     // başlatılıyordu → uygulama kapanınca sayım kayboluyordu (App Store yorumu
     // 5 Eki: "saydıklarım kayıt olmuyor"). Sıfırlamak için Sıfırla düğmesi var.
-    final savedCount = prefs.getInt('count_${dhikr.id}') ?? 0;
+    // TEST BRANCH ONLY: AUTO_RESET=1 starts at 0; APP_LANG / STT_CHOICE /
+    // LANG_RESET set up the language scenario before the counter starts.
+    final cfg = testConfig();
+    final savedCount =
+        cfg['AUTO_RESET'] == '1' ? 0 : (prefs.getInt('count_${dhikr.id}') ?? 0);
+    if ((cfg['APP_LANG'] ?? '').isNotEmpty) {
+      await LocaleService.instance.setLanguage(cfg['APP_LANG']!);
+    }
+    await SttLanguageChoice.save(cfg['STT_CHOICE'] ?? kSttAuto);
+    if (cfg['LANG_RESET'] == '1') await SttLanguageChoice.saveLearned('');
 
     if (mounted) {
       setState(() {
