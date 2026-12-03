@@ -341,7 +341,7 @@ class _CounterScreenState extends State<CounterScreen>
       await LocaleService.instance.setLanguage(cfg['APP_LANG']!);
     }
     await SttLanguageChoice.save(cfg['STT_CHOICE'] ?? kSttAuto);
-    if (cfg['LANG_RESET'] == '1') await SttLanguageChoice.saveLearned('');
+    if (cfg['LANG_RESET'] == '1') await SttLanguageChoice.clearLearned();
 
     if (mounted) {
       setState(() {
